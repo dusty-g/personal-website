@@ -1,83 +1,110 @@
-import Head from "next/head";
-import { useState } from "react";
-import Nav from "src/components/nav";
-import styles from "../styles/Chat.module.css";
+import Head from 'next/head';
+import { useRef, useState, type FormEvent } from 'react';
+import Nav from 'src/components/nav';
+import styles from '../styles/Chat.module.css';
+import { MAX_HISTORY_LENGTH, MAX_MESSAGE_LENGTH, type ChatMessage } from '../utils/resumeChat';
+
+const STARTERS = [
+  'What did Dusty ship at Amazon?',
+  'What does Dusty work on at Salesforce?',
+  'What did Dusty contribute to Rule 30?',
+];
 
 export default function Chat() {
-  const [messages, setMessages] = useState([{role:"assistant", content:"Hello! I'm a chatbot that can answer questions you have about Dusty Galindo and his work history. Is there anything specific you'd like to know about Dusty or his experience?"}]);
-  const [inputValue, setInputValue] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  
-  async function onSubmit(e: any) {
-    e.preventDefault();
-    // Check if inputValue is empty or consists only of whitespace
-    if (!inputValue.trim()) {
-      return;
-    }
-    setIsLoading(true);
-    const userMessage = { role: "user", content: inputValue };
-    let updatedMessages = [...messages, userMessage];
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [input, setInput] = useState('');
+  const [pending, setPending] = useState('');
+  const [error, setError] = useState('');
+  const inFlight = useRef(false);
+
+  async function ask(rawQuestion: string) {
+    const question = rawQuestion.trim();
+    if (!question || question.length > MAX_MESSAGE_LENGTH || inFlight.current) return;
+    inFlight.current = true;
+    setPending(question);
+    setError('');
+    setInput(question);
+    const history: ChatMessage[] = [
+      ...messages.slice(-(MAX_HISTORY_LENGTH - 1)),
+      { role: 'user', content: question },
+    ];
+
     try {
       const response = await fetch('/api/chatBot', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ messages: updatedMessages }),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: history }),
       });
       const data = await response.json();
-      setMessages([...updatedMessages, data]);
-    } catch (error) {
-      console.error('Error:', error);
+      if (!response.ok || data.role !== 'assistant' || typeof data.content !== 'string') {
+        throw new Error('No answer');
+      }
+      setMessages([...messages, { role: 'user', content: question }, data]);
+      setInput('');
+    } catch {
+      setError('Couldn’t get an answer. Your question is still here if you want to retry.');
+    } finally {
+      setPending('');
+      inFlight.current = false;
     }
-    setIsLoading(false);
-    setInputValue("");
+  }
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void ask(input);
   }
 
   return (
     <>
       <Head>
-        <title>Chat Bot</title>
-        <meta name="description" content="Personal website for Dusty Galindo" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" href="/favicon.ico" />
+        <title>Résumé Bot | Dusty Galindo</title>
+        <meta name="description" content="Ask about Dusty Galindo’s software engineering experience and public projects." />
       </Head>
       <Nav />
       <main className="main">
         <h1>Résumé Bot</h1>
-        <p className={styles.description}>This is using OpenAI&apos;s chat completion API with GPT-4o mini as the model. My resume and some instructions are provided as the &ldquo;System message&ldquo; and your input is sent as the &ldquo;User message&ldquo;. Each response is capped at 500 tokens (roughly 1,000 characters) to keep costs down. The price for gpt-4o-mini is only $0.000600 / 1K output tokens! I&apos;ve also set a monthly spending limit of $5/month just in case.</p>
-        <hr/>
-        <div className={styles.conversation}>
-        {messages.map(
-            (message, index: number) => (
-            <div 
-                key={index}
-                className={`${styles.message} ${message.role === 'user' ? styles.user_message : styles.assistant_message}`}
-            >
-                <span className={styles.message_role}>{message.role === 'assistant' ? 'Bot: ': 'You: '}</span>
-                <span className={styles.message_content}>{message.content}</span>
+        <p className={styles.description}>
+          Ask about my work at Salesforce or Amazon, or what I’ve built outside of work.
+          The bot answers from a short career profile, so it may not know every detail.
+          Please don’t enter confidential information.
+        </p>
+        <section className={styles.conversation} aria-label="Résumé conversation">
+          {messages.length === 0 && (
+            <div className={styles.starters}>
+              {STARTERS.map(question => (
+                <button key={question} type="button" disabled={!!pending} onClick={() => void ask(question)}>
+                  {question}
+                </button>
+              ))}
             </div>
-            )
-        )}
-        </div>
-        <form onSubmit={onSubmit}>
-          {isLoading && <div className={styles.spinner}></div>}
-            <input
-            type="text"
-            placeholder="Hello!"
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-            className={styles.textInput}
-            />
-            <input 
-            type="submit" 
-            value={isLoading ? "Generating..." : "Submit"}
-            className={styles.submitButton}
-            disabled={isLoading} 
-            />
-            
-  </form>
-  </main>
+          )}
+          <div role="log" aria-label="Messages">
+            {[...messages, ...(pending ? [{ role: 'user', content: pending }] : [])].map((message, index) => (
+              <div key={index} className={`${styles.message} ${message.role === 'user' ? styles.user_message : styles.assistant_message}`}>
+                <strong>{message.role === 'user' ? 'You: ' : 'Bot: '}</strong>{message.content}
+              </div>
+            ))}
+          </div>
+          {pending && <p role="status">Getting an answer…</p>}
+          {error && <p role="alert">{error}</p>}
+          <form className={styles.composer} onSubmit={onSubmit}>
+            <label htmlFor="resume-question">Your question</label>
+            <div className={styles.controls}>
+              <input id="resume-question" type="text" value={input} placeholder="Ask about a project or role"
+                onChange={event => setInput(event.target.value)} maxLength={MAX_MESSAGE_LENGTH}
+                className={styles.textInput} readOnly={!!pending} />
+              <button className={styles.submitButton} disabled={!!pending || !input.trim()} type="submit">Ask</button>
+            </div>
+            {(messages.length > 0 || error) && (
+              <button type="button" disabled={!!pending} className={styles.reset} onClick={() => {
+                setMessages([]);
+                setInput('');
+                setError('');
+              }}>Start over</button>
+            )}
+          </form>
+        </section>
+      </main>
     </>
   );
 }
