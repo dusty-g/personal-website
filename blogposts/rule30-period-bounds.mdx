@@ -1,0 +1,100 @@
+---
+title: "Single-exponential bounds on Rule 30 periods from changes and black dates"
+date: "2026-12-18"
+displayDate: "2026-12-18 · Original submission"
+author: "Dusty Galindo with OpenAI Codex"
+series: "Rule 30"
+---
+
+<div className="rule30-essay">
+
+<style>{`
+.rule30-essay{max-width:46rem;line-height:1.7;font-size:1.07rem;color:#252722}
+.rule30-essay h2{margin:2rem 0 .45rem;line-height:1.23}
+.rule30-essay p{margin:.65rem 0 1rem}
+.rule30-essay p.rule30-kicker{font-size:.79rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#355b53}
+.rule30-status,.rule30-note{border-left:3px solid #28776c;background:#fffdf5;padding:.6rem .85rem}
+.rule30-links{font-size:.95rem}
+.rule30-essay .rule30-panels{display:flex;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin:1.25rem 0}
+.rule30-essay figure{margin:0;max-width:100%;break-inside:avoid}
+.rule30-essay img{display:block;width:auto;max-width:100%;height:auto;image-rendering:pixelated;border:1px solid #ced0c4;box-sizing:border-box}
+.rule30-essay figcaption{margin-top:.4rem;color:#4c5753;font-size:.88rem}
+.rule30-essay details{border:1px solid #cbcdbd;padding:.55rem .8rem;border-radius:.35rem;margin:.9rem 0}
+.rule30-essay summary{cursor:pointer;font-size:.9rem;font-weight:600}
+.rule30-essay code{overflow-wrap:anywhere}
+.rule30-essay pre{overflow:auto;font-size:.79rem;line-height:1.5;tab-size:2}
+.rule30-essay pre code{overflow-wrap:normal}
+.rule30-essay .rule30-table{overflow-x:auto}
+.rule30-essay table{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:1rem 0}
+.rule30-essay th,.rule30-essay td{border-bottom:1px solid #babfaf;padding:.3rem .8rem}
+`}</style>
+
+<p className="rule30-kicker"><a href="/blog/rule30">Rule 30 research</a> / Problem 1 partial result</p>
+
+<p className="rule30-status">Lean verified · Incorporated into the Prize Kit</p>
+
+<p className="rule30-links"><a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261218-0615ce&amp;kind=notebook">Original notebook (.nb)</a> · <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261218-0615ce&amp;kind=lean">Lean source</a> · <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261218-0615ce">Wolfram record</a></p>
+
+<h2>Abstract</h2>
+
+<p>This partial result for Problem 1 bounds any positive period <i>P</i> of the Rule 30 singleton center from any onset. With <i>R</i> color changes around one cycle, including the seam, and <i>K</i> black dates, <i>P</i>≤2<sup>76<i>R</i>+81</sup> and <i>P</i>≤2<sup>79<i>K</i>+81</sup> (Rule30Submission.period_by_changes and Rule30Submission.period_by_black). The period need not be minimal.</p>
+
+<p>Rule30FewChanges and Rule30BlackPhasePeriods give iterated thresholds. Both new bounds are single exponential. Looking backward from a solid black interval, we bound spatial period doublings using dates that cover every change. This gives a nearby white witness to the east. A backward scan then costs at most a constant factor per change.</p>
+
+<p>These bounds leave eventual periodicity open, including alternation.</p>
+
+<h2>What counts as a change</h2>
+
+<p>Write <i>C</i>(<i>t</i>) for the bit at the origin at age <i>t</i> on the infinite line, starting from one black cell at the origin. Assume <i>C</i>(<i>t</i>+<i>P</i>)=<i>C</i>(<i>t</i>) for every <i>t</i>≥<i>T</i>. Count black dates at <i>T</i>,…,<i>T</i>+<i>P</i>-1 and compare each of these readings with its successor. This includes the comparison between the last bit and the first.</p>
+
+<p>Consider three candidate words. Each row shows the black count, change count and the exponents of the two bounds. These are examples of the accounting. Their occurrence as repeating tails is a separate question.</p>
+
+<details><summary>Wolfram Language code</summary><pre><code>cycleStats[w_] := With[&#123;k = Total[w], r = Total[MapThread[BitXor, &#123;w, RotateLeft[w]&#125;]]&#125;,&#10;  &#123;k, r, 79 k + 81, 76 r + 81&#125;];&#10;words = &#123;"111100000000", "100100100100", "100000000000"&#125;;&#10;Grid[Prepend[Table[Prepend[cycleStats[ToCharacterCode[w] - 48], w], &#123;w, words&#125;],&#10;  &#123;"Word", "K", "R", "Black exponent", "Change exponent"&#125;], Frame -&gt; All]</code></pre></details>
+
+<div className="rule30-table"><table><thead><tr><th scope="col">Word</th><th scope="col">K</th><th scope="col">R</th><th scope="col">Black exponent</th><th scope="col">Change exponent</th></tr></thead><tbody><tr><td>"111100000000"</td><td>4</td><td>2</td><td>397</td><td>233</td></tr><tr><td>"100100100100"</td><td>4</td><td>8</td><td>397</td><td>689</td></tr><tr><td>"100000000000"</td><td>1</td><td>2</td><td>160</td><td>233</td></tr></tbody></table></div>
+
+<p>The first two words have four black dates each. Splitting the single black run into four changes the second exponent from 233 to 689. For the last word the black count gives the better estimate. With many changes and many black dates both bounds can be very loose.</p>
+
+<h2>Looking backward from a black interval</h2>
+
+<p>The useful obstruction is local. Mark dates so that every change in a trace at site zero has at least one marked endpoint. For an integer <i>k</i>≥0 put</p>
+
+<p><i>M</i>=3·2<sup>36(<i>k</i>+1)</sup>,<i>H</i>=(<i>k</i>+1)(10<i>M</i>+30),<i>B</i>=(2<i>H</i>+4)<i>M</i>.</p>
+
+<p>The theorem slab_history applies to any initial row. If sites zero through <i>B</i> are all black at age <i>H</i>, more than <i>k</i> of the first <i>H</i> dates must be marked. Only comparisons within those dates need covering.</p>
+
+<p>Here is a six-cell spatial period on the full line. Each row shows two copies of that period. Read upward from the all-black row to see how the least spatial period can grow in the past.</p>
+
+<details><summary>Wolfram Language code</summary><pre><code>ringStep[v_] := MapThread[BitXor[#1, BitOr[#2, #3]] &amp;, &#123;RotateRight[v], v, RotateLeft[v]&#125;];&#10;exampleRows = NestList[ringStep, &#123;0, 0, 1, 1, 0, 1&#125;, 8];&#10;spatialPeriod[v_] := SelectFirst[Divisors[Length[v]], RotateLeft[v, #] == v &amp;];&#10;Column[&#123;ArrayPlot[Join[#, #] &amp; /@ exampleRows, ColorRules -&gt; &#123;0 -&gt; White, 1 -&gt; Black&#125;,&#10;  Mesh -&gt; All, ImageSize -&gt; 300], spatialPeriod /@ exampleRows&#125;]</code></pre></details>
+
+<div className="rule30-panels"><figure><img src="/rule30/period-bounds-1.png" width="125" height="94" alt="Notebook figure 1" /><figcaption>Notebook figure 1</figcaption></figure></div>
+
+<p>The last three spatial periods in forward order are 3, 3 and 1. The general proof starts one step before the solid row, with a period-three template. Further inverse steps can at most double an available period. An isolated black cell 010 in the image preserves the period because it fixes a predecessor pair from which one solves westward.</p>
+
+<p>A stretch of 36 identical readings at zero supplies such a marker in a periodic history approaching all black. For a black stretch, the black boundary forces alternating cells to the east. For a white stretch, a black cell approaching from the east brings a short controlled neighborhood. The proof checks the last few possible arrival times explicitly.</p>
+
+<p>Charging the remaining doublings to marked dates gives the bound <i>M</i> on the spatial periods needed. A constant episode in such a history cannot last 10<i>M</i>+30 ticks. Applying this to <i>k</i>+1 disjoint time intervals gives the contradiction. On a finite black interval the same argument uses periodic extensions that agree with the actual history at zero. The allowance <i>B</i> pays for trimming their edges.</p>
+
+<h2>From local witnesses to a temporal period</h2>
+
+<p>If <i>P</i>≥<i>H</i> and a periodic marking uses at most <i>k</i> dates per period, the local theorem gives a white site among 1,…,<i>B</i> at every sufficiently late black center date. Otherwise the preceding <i>H</i> ticks would already need too many marks.</p>
+
+<p>By masked Jen there are arbitrarily late white center dates with different eastern readings one period apart. Work backward from one such discrepancy. A long preceding run would force agreement far enough to the east for it to survive up to the discrepancy. Using the white witness to control white runs and the black shield to control black runs, the backward scan gives</p>
+
+<p><i>P</i>≤(<i>B</i>+2)8<sup><i>R</i></sup>,<i>B</i>+2≤2<sup>73<i>k</i>+81</sup>.</p>
+
+<p>The first bound also covers <i>P</i>&lt;<i>H</i>. Mark the left endpoint of each change to take <i>k</i>=<i>R</i>. Alternatively mark each black date to take <i>k</i>=<i>K</i> and use <i>R</i>≤2<i>K</i>. These choices give the two stated exponents.</p>
+
+<h2>Relation to the Kit</h2>
+
+<p><a href="https://github.com/WolframInstitute/Rule30PrizeKit/blob/730269a44c5dc68e81405b2f9af24020d4c24e3a/lean/Ruliology/CellularAutomata/Rule30FewChanges.lean">Rule30FewChanges</a> obtains a computable threshold by looking for a scale with no intermediate runs. <a href="https://github.com/WolframInstitute/Rule30PrizeKit/blob/730269a44c5dc68e81405b2f9af24020d4c24e3a/lean/Ruliology/CellularAutomata/Rule30BlackPhasePeriods.lean">Rule30BlackPhasePeriods</a> uses iterated thresholds for black phases. Here the spatial growth estimate yields a single exponential in either count. Sharper bounds for special run patterns can still apply.</p>
+
+<p>The argument uses <a href="https://github.com/WolframInstitute/Rule30PrizeKit/blob/730269a44c5dc68e81405b2f9af24020d4c24e3a/lean/Ruliology/CellularAutomata/Rule30InverseSpatialPeriod.lean">inverse period lifting</a>, <a href="https://github.com/WolframInstitute/Rule30PrizeKit/blob/730269a44c5dc68e81405b2f9af24020d4c24e3a/lean/Ruliology/CellularAutomata/Rule30InverseDoublingPause.lean">the isolated marker</a>, <a href="https://github.com/WolframInstitute/Rule30PrizeKit/blob/730269a44c5dc68e81405b2f9af24020d4c24e3a/lean/Ruliology/CellularAutomata/Rule30VacuumGapPeriodLocks.lean">the finite edge certificate</a> and <a href="https://github.com/WolframInstitute/Rule30PrizeKit/blob/730269a44c5dc68e81405b2f9af24020d4c24e3a/lean/Ruliology/CellularAutomata/Rule30MaskedJen.lean">masked Jen</a>. The backward scan builds on <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261130-5a1e53">Antipov's sparse-white argument</a>.</p>
+
+<h2>Lean verification</h2>
+
+<p className="rule30-note">The executable proof cells and full checker output are in the <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261218-0615ce&amp;kind=notebook">original notebook</a>. The <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261218-0615ce&amp;kind=lean">Lean source</a> is available separately.</p>
+
+<p>The following cells load the single-file proof, then report the statements, axioms and kernel checks for the headline theorems. The numerical examples above are independent of the proof.</p>
+
+</div>

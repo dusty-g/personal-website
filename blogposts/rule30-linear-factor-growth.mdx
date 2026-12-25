@@ -1,0 +1,108 @@
+---
+title: "Linear factor growth for adjacent columns and mirror comparisons in Rule 30"
+date: "2026-12-18"
+displayDate: "2026-12-18 · Original submission"
+author: "Dusty Galindo with OpenAI Codex"
+series: "Rule 30"
+---
+
+<div className="rule30-essay">
+
+<style>{`
+.rule30-essay{max-width:46rem;line-height:1.7;font-size:1.07rem;color:#252722}
+.rule30-essay h2{margin:2rem 0 .45rem;line-height:1.23}
+.rule30-essay p{margin:.65rem 0 1rem}
+.rule30-essay p.rule30-kicker{font-size:.79rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#355b53}
+.rule30-status,.rule30-note{border-left:3px solid #28776c;background:#fffdf5;padding:.6rem .85rem}
+.rule30-links{font-size:.95rem}
+.rule30-essay .rule30-panels{display:flex;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin:1.25rem 0}
+.rule30-essay figure{margin:0;max-width:100%;break-inside:avoid}
+.rule30-essay img{display:block;width:auto;max-width:100%;height:auto;image-rendering:pixelated;border:1px solid #ced0c4;box-sizing:border-box}
+.rule30-essay figcaption{margin-top:.4rem;color:#4c5753;font-size:.88rem}
+.rule30-essay details{border:1px solid #cbcdbd;padding:.55rem .8rem;border-radius:.35rem;margin:.9rem 0}
+.rule30-essay summary{cursor:pointer;font-size:.9rem;font-weight:600}
+.rule30-essay code{overflow-wrap:anywhere}
+.rule30-essay pre{overflow:auto;font-size:.79rem;line-height:1.5;tab-size:2}
+.rule30-essay pre code{overflow-wrap:normal}
+.rule30-essay .rule30-table{overflow-x:auto}
+.rule30-essay table{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:1rem 0}
+.rule30-essay th,.rule30-essay td{border-bottom:1px solid #babfaf;padding:.3rem .8rem}
+`}</style>
+
+<p className="rule30-kicker"><a href="/blog/rule30">Rule 30 research</a> / Problem 1 partial result</p>
+
+<p className="rule30-status">Lean verified · <a href="https://github.com/WolframInstitute/Rule30PrizeKit/commit/88b13fc89d9f1d2959f824e77a530b1e85ec8d14">Revised proof accepted into the Prize Kit</a></p>
+
+<p className="rule30-links"><a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261218-0c6701&amp;kind=notebook">Original notebook (.nb)</a> · <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261218-0c6701&amp;kind=lean">Lean source</a> · <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261218-0c6701">Wolfram record</a> · <a href="https://github.com/WolframInstitute/Rule30PrizeKit/pull/739">Kit PR #739</a></p>
+
+<p className="rule30-note">This page preserves the original submitted essay. The version accepted into the Prize Kit proves stronger bounds.</p>
+
+<h2>Abstract</h2>
+
+<p>This partial result for Problem 1 gives at least ⌊8<i>n</i>/7⌋ distinct length-<i>n</i> words of the Rule 30 singleton pair at sites -1,0, with starts from zero through ⌊16<i>n</i>/7⌋ inclusive (Rule30Submission.actual_gap). The four mirror XORs at distances one through four, read together, give at least ⌊8<i>n</i>/7⌋-<i>c</i> words for one constant independent of <i>n</i> (Rule30Submission.mirror_gap).</p>
+
+<p>Rule30MirrorPairs establishes aperiodicity. Here the excess over <i>n</i> grows at least linearly. Western reconstruction constrains early repetitions, and a finite word lemma turns this restriction into a count. A stronger check on the existing rank table handles mirror comparisons.</p>
+
+<p>The mirror argument gives neither an effective constant nor the same starting window. Factors seen only once count. Center periodicity remains open.</p>
+
+<h2>Two ways to read the same diagram</h2>
+
+<p>Start at age zero with a single black cell at the origin of the infinite line. Each tick gives one letter of a word. We compare two alphabets.</p>
+
+<p>The adjacent pair <i>A</i>(<i>t</i>)=(<i>x</i><sub>-1</sub>(<i>t</i>),<i>x</i><sub>0</sub>(<i>t</i>)) is one letter with four possible values.</p>
+
+<p>The mirror letter <i>D</i>(<i>t</i>) contains the four bits <i>x</i><sub>-<i>r</i></sub>(<i>t</i>)⊕<i>x</i><sub><i>r</i></sub>(<i>t</i>) for <i>r</i>=1,2,3,4. It contains no center reading.</p>
+
+<p>A factor is a contiguous block of letters. Overlaps are allowed. Write <i>P</i><sub><i>X</i></sub>(<i>n</i>) for the number of different length-<i>n</i> factors that occur anywhere in <i>X</i>. The two bounds are</p>
+
+<p><i>P</i><sub><i>A</i></sub>(<i>n</i>)≥⌊8<i>n</i>/7⌋,<i>P</i><sub><i>D</i></sub>(<i>n</i>)≥⌊8<i>n</i>/7⌋-<i>c</i>.</p>
+
+<p>For the first inequality all witnesses already occur at starts through ⌊16<i>n</i>/7⌋. The mirror bound supplies one constant for all lengths, without an effective value or the same window guarantee. Both counts include factors seen only once.</p>
+
+<h2>Counting in the finite window</h2>
+
+<p>The following calculation uses sites from -165 to 165. The outermost black cells can move only one step per tick, so 160 updates suffice for the displayed samples with room to spare.</p>
+
+<details><summary>Wolfram Language code</summary><pre><code>nextRow[v_] := MapThread[BitXor[#1, BitOr[#2, #3]] &amp;,&#10;  &#123;Prepend[Most[v], 0], v, Append[Rest[v], 0]&#125;];&#10;history = NestList[nextRow, UnitVector[331, 166], 160];&#10;pairLetters = history[[All, &#123;165, 166&#125;]];&#10;mirrorLetters = Table[Table[BitXor[v[[166 - r]], v[[166 + r]]], &#123;r, 1, 4&#125;], &#123;v, history&#125;];&#10;ArrayPlot[Join[pairLetters, mirrorLetters, 2][[1 ;; 48]] // Transpose,&#10;  ColorRules -&gt; &#123;0 -&gt; White, 1 -&gt; Black&#125;, Mesh -&gt; All, ImageSize -&gt; 540]</code></pre></details>
+
+<div className="rule30-panels"><figure><img src="/rule30/linear-factor-growth-1.png" width="384" height="48" alt="Notebook figure 1" /><figcaption>Notebook figure 1</figcaption></figure></div>
+
+<p>The top two rows are the adjacent pair. The four lower rows are the mirror comparisons, nearest first. Count blocks by keeping the letters together within each column of the picture.</p>
+
+<details><summary>Wolfram Language code</summary><pre><code>factorSample[v_, n_, w_] := Length[DeleteDuplicates[Partition[Take[v, w + n], n, 1]]];&#10;samples = Table[With[&#123;w = Floor[16 n/7]&#125;,&#10;   &#123;n, w, Floor[8 n/7], factorSample[pairLetters, n, w], factorSample[mirrorLetters, n, w]&#125;],&#10;  &#123;n, &#123;1, 2, 3, 4, 7, 14, 28, 49&#125;&#125;];&#10;Grid[Prepend[samples, &#123;"Length", "Last start", "Pair bound", "Pair count", "Mirror sample"&#125;],&#10; Frame -&gt; All, Alignment -&gt; Right]</code></pre></details>
+
+<div className="rule30-table"><table><thead><tr><th scope="col">Length</th><th scope="col">Last start</th><th scope="col">Pair bound</th><th scope="col">Pair count</th><th scope="col">Mirror sample</th></tr></thead><tbody><tr><td>1</td><td>2</td><td>1</td><td>3</td><td>2</td></tr><tr><td>2</td><td>4</td><td>2</td><td>4</td><td>5</td></tr><tr><td>3</td><td>6</td><td>3</td><td>7</td><td>7</td></tr><tr><td>4</td><td>9</td><td>4</td><td>10</td><td>10</td></tr><tr><td>7</td><td>16</td><td>8</td><td>17</td><td>17</td></tr><tr><td>14</td><td>32</td><td>16</td><td>33</td><td>33</td></tr><tr><td>28</td><td>64</td><td>32</td><td>65</td><td>65</td></tr><tr><td>49</td><td>112</td><td>56</td><td>113</td><td>113</td></tr></tbody></table></div>
+
+<p>At length two there are four pair factors and five mirror factors in this window. At length 49 the window has 113 possible starts. Both observations distinguish all of them in this sample. The proof needs only 56 different pair factors there.</p>
+
+<h2>Why a repeated pair cannot begin too early</h2>
+
+<p>The Rule 30 update can be solved for the left neighbor.</p>
+
+<p><i>x</i><sub><i>i</i>-1</sub>(<i>t</i>)=<i>x</i><sub><i>i</i></sub>(<i>t</i>+1)⊕(<i>x</i><sub><i>i</i></sub>(<i>t</i>)∨<i>x</i><sub><i>i</i>+1</sub>(<i>t</i>)).</p>
+
+<p>If two adjacent-pair words of length <i>n</i> agree starting at <i>i</i>&lt;<i>j</i>, this reconstruction agrees at the two starting dates through western depth <i>n</i>. The later left edge is black at depth <i>j</i>, whereas the earlier configuration is white there. In particular <i>n</i>≤<i>j</i>.</p>
+
+<p>The combinatorial step factor_gap works on an arbitrary alphabet. Suppose every repeated block at <i>i</i>&lt;<i>j</i> has length at most <i>j</i>+<i>c</i>. A match ending in a mismatch after <i>h</i> letters constrains every longer match whose second start <i>j</i> is later. Comparing the copies in their overlap gives 7<i>h</i>&lt;6(<i>j</i>+<i>c</i>). This is jump in the source.</p>
+
+<p>For a given length <i>n</i>, either the initial starts already give enough factors or there is a first repeat. Let <i>j</i> be its second start and let <i>k</i> be the least length distinguishing all earlier starts. The jump inequality bounds <i>k</i> in terms of <i>j</i>+<i>c</i>. The first repeat eventually splits. Sliding the two copies up to that split adds at least one factor at every extension from length <i>k</i> to <i>n</i>. This supplies <i>j</i>+<i>n</i>-<i>k</i> distinct factors, enough for the stated bound. The construction keeps the starts within ⌊16<i>n</i>/7⌋.</p>
+
+<h2>When the center is hidden</h2>
+
+<p><a href="https://github.com/WolframInstitute/Rule30PrizeKit/blob/730269a44c5dc68e81405b2f9af24020d4c24e3a/lean/Ruliology/CellularAutomata/Rule30MirrorPairs.lean">Rule30MirrorPairs</a> rules out joint eventual periodicity by ranking pairs of nine-cell windows with equal mirror readings. The new kernel check uses the same table and proves a stronger description of ties. Rank 11 ties force agreement on the adjacent pair. Rank 10 ties force different windows and a deterministic evolution with the ninth iterate equal to the first.</p>
+
+<p>In a sufficiently long match the first kind of tie would contradict the adjacent-pair repetition bound. The other kind produces a stretch where <i>D</i>(<i>t</i>)=<i>D</i>(<i>t</i>+8). If all such stretches have bounded length, the finite word lemma applies with a fixed loss depending on this bound. If they are arbitrarily long, sliding across their two ends gives additional distinct factors. This case split explains why mirror_gap supplies an existential constant.</p>
+
+<h2>Periodic walls and the center question</h2>
+
+<p>Take a driven west with leftmost initial black at -<i>m</i>, <i>m</i>≥1, and a wall at zero repeating with period <i>p</i>&gt;0 from age <i>T</i>. Read site -1 in aligned packets of <i>p</i> ticks from <i>T</i>. The count for <i>n</i> packets is at least ⌊8<i>n</i>/7⌋-⌊(<i>T</i>+<i>m</i>)/<i>p</i> ⌋. For a constant wall the packet length can be one. This gives a rate for the excess studied in <a href="https://github.com/WolframInstitute/Rule30PrizeKit/blob/730269a44c5dc68e81405b2f9af24020d4c24e3a/lean/Ruliology/CellularAutomata/Rule30ConstantWallComplexity.lean">Rule30ConstantWallComplexity</a>.</p>
+
+<p>If the actual singleton center repeats with that onset and period, keep <i>x</i><sub>1</sub> on white phases and replace it by zero on black phases. The masked word in aligned packets has at least ⌊8<i>n</i>/7⌋-⌊<i>T</i>/<i>p</i> ⌋ factors. The phase and the masked word together recover the western head. A periodic center could still have a neighbor supplying those factors.</p>
+
+<h2>Lean verification</h2>
+
+<p className="rule30-note">The executable proof cells and full checker output are in the <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261218-0c6701&amp;kind=notebook">original notebook</a>. The <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261218-0c6701&amp;kind=lean">Lean source</a> is available separately.</p>
+
+<p>LeanLink replays the full module once, including the rank calculation. Each row shows a theorem name, its statement, its axioms and the shared kernel result. A row receives that result only if the name matches and the theorem belongs to the replayed module. The numerical examples above are independent of the proof.</p>
+
+</div>

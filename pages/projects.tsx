@@ -26,7 +26,7 @@ export default function Projects() {
                         <li><a href="/games/boom-bust">BOOM / BUST</a><ul><li>A card-and-dice trading game. Push your luck, outwit a rival republic, and cash out before the market crashes.</li></ul></li>
                         <li><Link href="projects/sp500">S&P 500 Portfolio Builder</Link><ul><li>Build a custom portfolio by comparing S&P 500 stocks using an Elo rating system.</li></ul></li>
                         <li><Link href="projects/job-search-log">Job Search Log</Link></li>
-                        <li><Link href="/chat">Résumé Bot</Link><ul><li>A chatbot &quot;trained&quot; on my résumé, built with OpenAI&apos;s Chat API.</li></ul></li>
+                        <li><Link href="/chat">Résumé Bot</Link><ul><li>Ask about my work at Salesforce and Amazon, and my public projects.</li></ul></li>
                         <li>This website! 
                     <ul>
                         <li>Built using Next.js</li>

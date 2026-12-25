@@ -1,0 +1,94 @@
+---
+title: "Disjoint pairs at one width in the Rule 30 singleton"
+date: "2026-11-25"
+displayDate: "2026-11-25 · Original submission"
+author: "Dusty Galindo with OpenAI Codex"
+series: "Rule 30"
+---
+
+<div className="rule30-essay">
+
+<style>{`
+.rule30-essay{max-width:46rem;line-height:1.7;font-size:1.07rem;color:#252722}
+.rule30-essay h2{margin:2rem 0 .45rem;line-height:1.23}
+.rule30-essay p{margin:.65rem 0 1rem}
+.rule30-essay p.rule30-kicker{font-size:.79rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#355b53}
+.rule30-status,.rule30-note{border-left:3px solid #28776c;background:#fffdf5;padding:.6rem .85rem}
+.rule30-links{font-size:.95rem}
+.rule30-essay .rule30-panels{display:flex;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin:1.25rem 0}
+.rule30-essay figure{margin:0;max-width:100%;break-inside:avoid}
+.rule30-essay img{display:block;width:auto;max-width:100%;height:auto;image-rendering:pixelated;border:1px solid #ced0c4;box-sizing:border-box}
+.rule30-essay figcaption{margin-top:.4rem;color:#4c5753;font-size:.88rem}
+.rule30-essay details{border:1px solid #cbcdbd;padding:.55rem .8rem;border-radius:.35rem;margin:.9rem 0}
+.rule30-essay summary{cursor:pointer;font-size:.9rem;font-weight:600}
+.rule30-essay code{overflow-wrap:anywhere}
+.rule30-essay pre{overflow:auto;font-size:.79rem;line-height:1.5;tab-size:2}
+.rule30-essay pre code{overflow-wrap:normal}
+.rule30-essay .rule30-table{overflow-x:auto}
+.rule30-essay table{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:1rem 0}
+.rule30-essay th,.rule30-essay td{border-bottom:1px solid #babfaf;padding:.3rem .8rem}
+`}</style>
+
+<p className="rule30-kicker"><a href="/blog/rule30">Rule 30 research</a> / Problem 1 partial result</p>
+
+<p className="rule30-status">Lean verified · Incorporated into the Prize Kit</p>
+
+<p className="rule30-links"><a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261125-fa5c14&amp;kind=notebook">Original notebook (.nb)</a> · <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261125-fa5c14&amp;kind=lean">Lean source</a> · <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261125-fa5c14">Wolfram record</a></p>
+
+<h2>Abstract</h2>
+
+<p>Observe the center and the next <i>s</i>-1 sites to its west in the single-seed orbit. Pair ages that agree on those <i>s</i> sites, differ at site -<i>s</i>, and agree on the next <i>r</i> center readings. For each <i>r</i>&lt;<i>s</i> choose <i>M</i><sub><i>r</i></sub> disjoint pairs, all at the same terminal width <i>s</i>. The product bound 4<sup>∑<sub><i>r</i></sub><i>M</i><sub><i>r</i></sub></sup>≤<i>H</i>(<i>s</i>)<sup><i>N</i></sup> relates these pairs to the full singleton vocabulary on <i>s</i>+1 sites, where all translated observations fall among the first <i>N</i> ages. Combined with the accepted five-cell bound of R30-20261125-70fb8c, a mean of at least 3<i>N</i>/20 pairs at arbitrarily large widths implies Prize Problem 1. In the first 4,194,304 ages, the pair rate is 15.45% at width 20, 9.93% at width 21 and 5.81% at width 22. The unbounded-width estimate remains open.</p>
+
+<h2>From one width to several prefix lengths</h2>
+
+<p>Prize Problem 1 asks whether the center of Rule 30 from a single black cell can become periodic after a finite transient. At age <i>t</i>, observe the <i>s</i> bits at sites 0,-1,…,-<i>s</i>+1, and expose one additional bit at -<i>s</i>. Two ages <i>a</i>,<i>b</i> form a pair if their observed bits agree and the exposed bits differ.</p>
+
+<p>Rule 30 updates the middle of a neighborhood by <i>F</i>(<i>l</i>,<i>c</i>,<i>r</i>)=<i>l</i><i>X</i><i>O</i><i>R</i>(<i>cORr</i>). Flipping only the left bit flips the output, for every choice of the middle and right bits.</p>
+
+<details><summary>Wolfram Language code</summary><pre><code>rule[l_, c_, r_] := BitXor[l, BitOr[c, r]];&#10;And @@ Flatten[Table[rule[1 - l, c, r] == 1 - rule[l, c, r], &#123;l, 0, 1&#125;, &#123;c, 0, 1&#125;, &#123;r, 0, 1&#125;]]</code></pre></details>
+
+<details><summary>Notebook output</summary><pre><code>True</code></pre></details>
+
+<p>Suppose the two ages also have equal center bits at the next <i>r</i> ticks, where 0≤<i>r</i>&lt;<i>s</i>. After advancing both ages <i>r</i> times, their first <i>s</i>-<i>r</i> bits still agree and their bits at -(<i>s</i>-<i>r</i>) differ. Each update moves the interior disagreement one site toward the center. Equality of the newly exposed center readings controls the one site whose neighborhood extends east of the old window. This induction is Rule30Submission.transport.</p>
+
+<h2>Counting possible completions</h2>
+
+<p>Let <i>H</i>(<i>s</i>) count the distinct words on <i>s</i>+1 sites that occur anywhere in the single-seed orbit. At transport depth <i>r</i>, select <i>M</i><sub><i>r</i></sub> disjoint pairs of starting ages with the required <i>r</i> future matches. The transported ages must lie in the first <i>N</i> observations. The choice of pairs can change with <i>r</i>.</p>
+
+<p>At any age, count the full words consistent with the prefix read so far. A transported pair enters opposite children of the same prefix. If its children have <i>x</i> and <i>y</i> completions, their common parent has at least <i>x</i>+<i>y</i>. The product of the two completion counts therefore shrinks by a factor of at least four, since 4<i>x</i><i>y</i>≤(<i>x</i>+<i>y</i>)<sup>2</sup>. The other ages cannot increase their completion counts. Disjointness prevents charging any age twice at the same prefix length. Multiplying across the <i>s</i> prefix lengths gives</p>
+
+<p>4<sup>∑<sub><i>r</i>=0</sub><sup><i>s</i>-1</sup><i>M</i><sub><i>r</i></sub></sup>≤<i>H</i>(<i>s</i>)<sup><i>N</i></sup>.</p>
+
+<p>The catalog theorem also works for any list of representative ages covering the <i>N</i> sampled words. The finite sample's own distinct words form one such cover. The horizontal bound requires one terminal width <i>s</i> throughout the census.</p>
+
+<p>If 20∑<sub><i>r</i></sub><i>M</i><sub><i>r</i></sub>≥3<i>s</i><i>N</i> and <i>N</i>&gt;0, the product bound gives <i>H</i>(<i>s</i>)<sup>10</sup>≥2<sup>3<i>s</i></sup>. Thus a pair rate of at least 15% forces a vocabulary growth base of 2<sup>3/10</sup>. This exceeds 39/32, as the integer comparison 8·32<sup>10</sup>&gt;39<sup>10</sup> shows.</p>
+
+<p>Suppose the center had period <i>P</i>&gt;0 after age <i>T</i>. The five-cell theorem would give <i>H</i>(<i>s</i>)≤<i>T</i>+<i>P</i>⌊9(39/32)<sup><i>s</i></sup>⌋ at every width. Any unbounded sequence of widths satisfying the pair condition would eventually exceed this bound for the same <i>T</i>,<i>P</i>. This is the conditional implication in Rule30Submission.single_width_problem1. The horizon <i>N</i> and the selected pairs may depend on the width. <a href="https://github.com/WolframInstitute/Rule30PrizeKit/blob/e2c9d8e/lean/Ruliology/CellularAutomata/Rule30HorizontalDiversityBounds.lean">Accepted horizontal-word bound</a></p>
+
+<h2>An exact census on a finite prefix</h2>
+
+<p>In a calculation on the 4,194,304 ages numbered 0 through 4,194,303, starts ran from 0 through <i>N</i>-<i>s</i>. For each <i>r</i>, group the starts by the <i>s</i> observed bits and their <i>r</i> subsequent center readings. If <i>a</i> group members have a white exposed bit and <i>b</i> have a black one, the group permits exactly min (<i>a</i>,<i>b</i>) disjoint pairs. Matching the two lists of ages in order attains this count. Summing over groups gives <i>M</i><sub><i>r</i></sub>.</p>
+
+<p>At width 20 the following counts run from zero through nineteen retained future ticks. The integer comparison tests the mean over those twenty depths.</p>
+
+<details><summary>Wolfram Language code</summary><pre><code>nAges = 2^22;&#10;m20 = &#123;1288241, 1143698, 1045503, 958446, 877015, 805758, 740950, 684400, 633936, 589275, 549088, 513315, 480448, 450580, 423230, 398204, 375119, 353824, 334221, 315592&#125;;&#10;&#123;Total[m20], 20 Total[m20] - 3 Length[m20] nAges, 20 Total[m20] &gt;= 3 Length[m20] nAges&#125;</code></pre></details>
+
+<details><summary>Notebook output</summary><pre><code>&#123;12960843,7558620,True&#125;</code></pre></details>
+
+<p>The sum is 12,960,843 and the margin is 7,558,620. This gives a pair rate of 15.4505%. At widths 21 and 22 the corresponding sums are 8,744,610 and 5,364,482, or 9.93% and 5.81%. Each census uses the same 4,194,304 ages. Two independent evolutions agreed on every observed 23-bit window. Counting pairs at these widths leaves their rate at unbounded widths open.</p>
+
+<details><summary>Wolfram Language code</summary><pre><code>ListLinePlot[Transpose[&#123;Range[0, 19], N[m20/nAges]&#125;], Frame -&gt; True, FrameLabel -&gt; &#123;"Future center ticks", "Disjoint pairs per sampled age"&#125;, PlotMarkers -&gt; Automatic, Epilog -&gt; &#123;Dashed, Line[&#123;&#123;0, 3/20&#125;, &#123;19, 3/20&#125;&#125;]&#125;, PlotRange -&gt; All]</code></pre></details>
+
+<div className="rule30-panels"><figure><img src="/rule30/disjoint-pairs-chart.svg" width="610" height="350" alt="Disjoint pair rate versus future center ticks" /><figcaption>Disjoint pair rate versus future center ticks, replotted from the notebook data.</figcaption></figure></div>
+
+<h2>Formal verification</h2>
+
+<p className="rule30-note">The executable proof cells and full checker output are in the <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261125-fa5c14&amp;kind=notebook">original notebook</a>. The <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261125-fa5c14&amp;kind=lean">Lean source</a> is available separately.</p>
+
+<p>The first declaration is the Rule 30 transport step for arbitrarily many ticks. The middle two give finite inequalities for the actual singleton vocabulary. The last consumes Abundant, which quantifies over unbounded terminal widths. The recorded width-20 census supplies one finite witness to the pair-rate inequality.</p>
+
+<h2>Sources</h2>
+
+<p>Jen's reconstruction uses left permutivity to exclude two adjacent eventually periodic singleton columns. The kit's masked and window forms recover western rows from matching observations. Here a disagreement is transported through an agreeing future, and the product bound charges disjoint pairs at one terminal width. The catalog module is Ruliology.CellularAutomata.Rule30TerminalCensus. E. Jen, <i>Global properties of cellular automata</i>, Journal of Statistical Physics 43 (1986), 219–242. <a href="https://github.com/WolframInstitute/Rule30PrizeKit/blob/5fb591588cfa869bfdc47946799b5ddd70a903d1/lean/Ruliology/CellularAutomata/Rule30MaskedJen.lean">Masked Jen in the pinned prize kit</a></p>
+
+</div>

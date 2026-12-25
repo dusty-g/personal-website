@@ -1,0 +1,137 @@
+---
+title: "An aperiodic mirror comparison within four cells of the Rule 30 center"
+date: "2026-12-12"
+displayDate: "December 12, 2026 · Original submission"
+author: "Dusty Galindo with OpenAI Codex"
+series: "Rule 30"
+---
+
+<div className="rule30-essay">
+
+<style>{`
+.rule30-essay{max-width:46rem;line-height:1.7;font-size:1.07rem;color:#252722}
+.rule30-essay h2{margin:2rem 0 .45rem;line-height:1.25;letter-spacing:-.015em}
+.rule30-essay p{margin:.65rem 0 1rem}
+.rule30-essay p.rule30-kicker{font-size:.79rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#355b53}
+.rule30-status,.rule30-note{border-left:3px solid #28776c;background:rgba(255,255,255,.5);padding:.6rem .85rem}
+.rule30-links{font-size:.95rem}
+.rule30-essay figure{margin:1.7rem 0;break-inside:avoid}
+.rule30-essay img{width:100%;max-height:24rem;height:auto;object-fit:contain;object-position:left}
+.rule30-essay figcaption{margin-top:.55rem;color:#4c5753;font-size:.92rem}
+.rule30-essay details{border:1px solid #cbcdbd;padding:.55rem .8rem;border-radius:.35rem;margin:.9rem 0}
+.rule30-essay summary{cursor:pointer;font-size:.9rem;font-weight:600}
+.rule30-essay code{overflow-wrap:anywhere}
+.rule30-essay pre code{overflow-wrap:normal}
+.rule30-essay pre{overflow:auto;font-size:.79rem;line-height:1.5;tab-size:2}
+.rule30-essay table{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:1.1rem 0}
+.rule30-essay th,.rule30-essay td{border-bottom:1px solid #babfaf;padding:.3rem .8rem;text-align:right}
+`}</style>
+
+<p className="rule30-kicker"><a href="/blog/rule30">Rule 30 research</a> / Problem 1 partial result</p>
+
+<p className="rule30-status">Lean verified · Incorporated into the Prize Kit · Problem 1 remains open</p>
+
+<p className="rule30-links"><a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261212-90eb96&amp;kind=notebook">Original notebook (.nb)</a> · <a href="https://github.com/WolframInstitute/Rule30PrizeKit/blob/250be61078d0d3036cfe1e3ecd625e72ed48ecb7/lean/Ruliology/CellularAutomata/Rule30MirrorPairs.lean">Lean proof</a> · <a href="https://github.com/WolframInstitute/Rule30PrizeKit/pull/652">Kit PR #652</a> · <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261212-90eb96">Wolfram record</a></p>
+
+## Abstract
+
+<p>For the single black seed in Rule 30, put <i>D</i><sub><i>j</i></sub>(<i>t</i>) = <i>x</i><sub>-<i>j</i></sub>(<i>t</i>) ⊕ <i>x</i><sub><i>j</i></sub>(<i>t</i>). At least one fixed <i>j</i> ∈ &#123;1, 2, 3, 4&#125; gives a sequence with no eventual period (<code>Rule30Submission.aperiodic_mirror_pair</code>). For every onset <i>T</i> and lag <i>p</i>&gt;0, some <i>t</i>≥<i>T</i> and some such <i>j</i> satisfy <i>D</i><sub><i>j</i></sub>(<i>t</i>+<i>p</i>) ≠ <i>D</i><sub><i>j</i></sub>(<i>t</i>) (<code>Rule30Submission.mirror_discrepancy</code>).</p>
+
+<p><code>Rule30FourBondAperiodicity</code> treats adjacent <code>11</code> bonds. Here the four parity intervals are strictly nested, and none of the comparisons reads the center.</p>
+
+<p>Two nine-cell windows with equal readings have a palindromic XOR. A rank on the 16,384 possible pairs forces any periodic tail of the four readings to make two adjacent columns eventually periodic, contradicting Jen’s theorem. If each reading had its own eventual period, their product would give a common one.</p>
+
+<p>This partial result for Problem 1 leaves the distance unidentified and the center’s periodicity open.</p>
+
+## The center question
+
+<p>At every tick, Rule 30 replaces a bit by the XOR of its left neighbor and the OR of the bit and its right neighbor. Start with one black cell at the origin on an infinite white line. Does the sequence at the origin ever settle into a repeating pattern? The panel on the right isolates that fixed column from the first 33 rows.</p>
+
+<figure><img src="/rule30/mirror-singleton.svg" width="790" height="412" alt="Rule 30 from a single black seed for 33 rows, with the center column repeated in a separate panel." /><figcaption>Left: the first 33 rows. Right: exactly the same center column, shown on its own.</figcaption></figure>
+
+<details><summary>Wolfram Language code</summary><pre><code>seedRows = CellularAutomaton[30, &#123;&#123;1&#125;, 0&#125;, 32];
+GraphicsRow[&#123;
+  ArrayPlot[seedRows, ColorRules -&gt; &#123;0 -&gt; White, 1 -&gt; Black&#125;,
+    PlotLabel -&gt; "Single seed", ImageSize -&gt; 340],
+  ArrayPlot[seedRows[[All, &#123;33&#125;]], ColorRules -&gt; &#123;0 -&gt; White, 1 -&gt; Black&#125;,
+    AspectRatio -&gt; 6, PlotLabel -&gt; "Center", ImageSize -&gt; 55]&#125;,
+  Spacings -&gt; 16, ImageSize -&gt; 440]</code></pre></details>
+
+## Where symmetry first breaks
+
+<p>Starting with one black cell on an infinite white line, the occupied span begins with <code>1</code>, <code>111</code> and <code>11001</code>. The row of three is symmetric. The next update breaks symmetry at distance one. Does this comparison, or any nearby one, keep changing in a way that no periodic tail can reproduce?</p>
+
+<p>Write <i>x</i><sub><i>i</i></sub>(<i>t</i>) for the color at position <i>i</i> and age <i>t</i>, with black equal to one. Set <i>D</i><sub><i>j</i></sub>(<i>t</i>) = <i>x</i><sub>-<i>j</i></sub>(<i>t</i>) ⊕ <i>x</i><sub><i>j</i></sub>(<i>t</i>). The left panel shows the first 17 ages on sites -4 through 4. On the right a teal square marks a mismatch, with distances increasing from one to four. In particular the first teal square is on the third row.</p>
+
+<figure><img src="/rule30/mirror-comparisons.svg" width="560" height="494" alt="A nine-site window at ages 0 to 16, with four mirror comparisons. The first mismatch is at age 2 and distance 1." /><figcaption>Teal marks a disagreement between the cells at distance <i>j</i> left and right of the center. The first is at age 2, distance 1.</figcaption></figure>
+
+<details><summary>Wolfram Language code</summary><pre><code>panel = CellularAutomaton[30, &#123;&#123;1&#125;, 0&#125;, 16][[All, 13 ;; 21]];
+mismatch = Table[BitXor[row[[5 - j]], row[[5 + j]]], &#123;row, panel&#125;, &#123;j, 4&#125;];
+GraphicsRow[&#123;
+  ArrayPlot[panel, ColorRules -&gt; &#123;0 -&gt; White, 1 -&gt; Black&#125;, Mesh -&gt; True,
+    PlotLabel -&gt; "Sites -4 through 4", ImageSize -&gt; 234],
+  ArrayPlot[mismatch, ColorRules -&gt; &#123;0 -&gt; White, 1 -&gt; RGBColor[0, .48, .43]&#125;,
+    Mesh -&gt; True, PlotLabel -&gt; "Distances 1 to 4", ImageSize -&gt; 115]&#125;,
+  Spacings -&gt; 24, ImageSize -&gt; 410]</code></pre></details>
+
+## Why four readings suffice
+
+<p>Assume all four readings agree at ages <i>t</i> and <i>t</i>+<i>p</i> for every <i>t</i>≥<i>T</i>, where <i>p</i>&gt;0. Keep the two nine-cell windows at those ages. Their bitwise XOR is a palindrome, with five free bits. Together with nine bits for the first window this gives 2<sup>14</sup> possible pairs. A graph edge updates both words by Rule 30 and retains equal readings. Each word can use either value independently at either exterior site, so every actual comparison follows a path in this graph.</p>
+
+<p>Here is a finite check of the graph sizes. Encode site -4 by the least significant bit. An exterior input on the right can toggle the highest bit only if that site is white. This leaves two or four distinct successors per word. Remove vertices with no incoming or no outgoing edge simultaneously. A forward infinite path survives <i>r</i> rounds from its vertex numbered <i>r</i> onward.</p>
+
+<details><summary>Wolfram Language code</summary><pre><code>nextWords[x_] := Module[&#123;y&#125;,
+  y = BitAnd[511, BitXor[2 x, BitOr[x, Quotient[x, 2]]]];
+  BitXor[y, #] &amp; /@ If[x &lt; 256, &#123;0, 1, 256, 257&#125;, &#123;0, 1&#125;]];
+palQ[d_] := With[&#123;b = IntegerDigits[d, 2, 9]&#125;, b == Reverse[b]];
+pal = Select[Range[0, 511], palQ];
+pairs = Flatten[Table[&#123;x, BitXor[x, d]&#125;, &#123;x, 0, 511&#125;, &#123;d, pal&#125;], 1];
+encode[&#123;x_, y_&#125;] := 512 x + y;
+out[pair_] := (&#123;encode[pair], encode[#]&#125; &amp; /@
+  Select[Tuples[nextWords /@ pair], palQ[BitXor @@ #] &amp;]);
+edges = Flatten[out /@ pairs, 1];
+trim[&#123;v_, e_&#125;] := Module[&#123;u, keep&#125;,
+  u = Intersection[e[[All, 1]], e[[All, 2]]];
+  keep = AssociationThread[u, ConstantArray[True, Length[u]]];
+  &#123;u, Select[e, KeyExistsQ[keep, First[#]] &amp;&amp; KeyExistsQ[keep, Last[#]] &amp;]&#125;];
+stages = NestList[trim, &#123;encode /@ pairs, edges&#125;, 10];
+&#123;(Length /@ #) &amp; /@ stages[[&#123;1, 2, 4, 10&#125;]], stages[[-1]] == stages[[-2]]&#125;</code></pre></details>
+
+| Pruning round | Vertices | Edges |
+| ---: | ---: | ---: |
+| 0 | 16,384 | 14,656 |
+| 1 | 2,012 | 3,388 |
+| 3 | 620 | 1,670 |
+| 9 | 534 | 1,562 |
+
+<p>The counts of vertices and edges at rounds 0, 1, 3 and 9 are respectively (16384, 14656), (2012, 3388), (620, 1670) and (534, 1562). Round ten gives the same graph. Sixteen surviving pairs differ at site -1 or 0. Each has a single surviving successor among those sixteen. Six are fixed, two reach a fixed point in one step, and eight form a cycle.</p>
+
+## What the kernel checks
+
+<p>The proof uses a rank on the original graph. A sink removed at round <i>r</i> receives rank <i>r</i>. A source removed in that round receives 22-<i>r</i> unless it was also a sink. Of the survivors the sixteen exceptional vertices get 10 and the others 11. Five bits suffice for each entry. Lean checks every allowed step against the table. Its correctness does not depend on the notebook enumeration.</p>
+
+<p>The rank cannot increase, so it eventually stabilizes. At equal rank 11 the two windows agree at sites -1 and 0. At any other equal rank the first word follows a fixed map <i>f</i> with <i>f</i><sup>9</sup>=<i>f</i> on all 512 words. Consequently sites -1 and 0 eventually have a common period, either <i>p</i> or eight.</p>
+
+<p>This contradicts <a href="https://github.com/WolframInstitute/Rule30PrizeKit/blob/4eb0a06afe64659d16263168aa14e9f9630764c9/lean/Ruliology/CellularAutomata/Rule30Jen.lean">Jen’s theorem in the Kit</a>. In the adjacent case the update solves uniquely for the bit to the left. A common period and onset would propagate arbitrarily far left. A sufficiently distant site is white one period before the first black edge reaches it, with both times past that onset.</p>
+
+<p>Thus <code>mirror_discrepancy</code> forces some <i>D</i><sub><i>j</i></sub> to change between two ages separated by any prescribed lag, after any onset. If every <i>D</i><sub><i>j</i></sub> had its own eventual period, the product of the four periods would work after the latest onset. This proves <code>aperiodic_mirror_pair</code> with one fixed distance for all lags.</p>
+
+## Comparison and scope
+
+<p><a href="https://github.com/WolframInstitute/Rule30PrizeKit/blob/4eb0a06afe64659d16263168aa14e9f9630764c9/lean/Ruliology/CellularAutomata/Rule30FourBondAperiodicity.lean">FourBondAperiodicity</a> uses a rank argument for adjacent <code>11</code> bonds. The <a href="https://github.com/WolframInstitute/Rule30PrizeKit/pull/630">non-nested mask result</a> and its <a href="https://github.com/WolframInstitute/Rule30PrizeKit/pull/631">quantitative companion</a> require two parity intervals whose left and right endpoints increase together. Here increasing the distance moves the endpoints in opposite directions. Even the XOR of any nonempty subset of these four readings has symmetric endpoints at its largest distance.</p>
+
+<p>On a white center tick the next center bit equals <i>D</i><sub>1</sub>. On a black tick it is the complement of the left neighbor. The forced change can occur farther away or at an uninformative time. This is a partial result for Problem 1.</p>
+
+## Lean verification
+
+<p>The embedded proof imports <code>Rule30PrizeKit</code> and the official statement module. The two declarations display their types, axioms and kernel checks. The notebook illustrations play no role in the proof.</p>
+
+<p className="rule30-note">The full executable cells and kernel outputs are preserved in the <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261212-90eb96&amp;kind=notebook">original notebook</a>. The <a href="https://github.com/WolframInstitute/Rule30PrizeKit/blob/250be61078d0d3036cfe1e3ecd625e72ed48ecb7/lean/Ruliology/CellularAutomata/Rule30MirrorPairs.lean">Kit module</a> contains the integrated proof.</p>
+
+<p>The finite test <code>verified</code> covers every encoded pair. <code>step</code> turns that test into a rule for two consecutive windows, and <code>evolve</code> supplies the exterior bits from the actual orbit.</p>
+
+## References
+
+<p><a href="https://github.com/WolframInstitute/Rule30PrizeKit/blob/4eb0a06afe64659d16263168aa14e9f9630764c9/lean/Ruliology/CellularAutomata/Rule30Jen.lean">Jen’s adjacent-column theorem</a> and <a href="https://github.com/WolframInstitute/Rule30PrizeKit/blob/4eb0a06afe64659d16263168aa14e9f9630764c9/lean/Ruliology/CellularAutomata/Rule30FourBondAperiodicity.lean">the four-bond certificate</a>. See also <a href="https://github.com/WolframInstitute/Rule30PrizeKit/blob/4eb0a06afe64659d16263168aa14e9f9630764c9/lean/Ruliology/CellularAutomata/Rule30UniversalStart.lean">the two-sided XOR criterion</a>, which requires a change at a center-sensitive time, and the mask results in <a href="https://github.com/WolframInstitute/Rule30PrizeKit/pull/630">PR 630</a> and <a href="https://github.com/WolframInstitute/Rule30PrizeKit/pull/631">PR 631</a>.</p>
+
+</div>

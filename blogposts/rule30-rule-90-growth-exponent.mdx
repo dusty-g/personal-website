@@ -1,0 +1,98 @@
+---
+title: "The Rule 90 growth exponent at the moving right edge of Rule 30"
+date: "2026-12-18"
+displayDate: "2026-12-18 · Original submission"
+author: "Dusty Galindo with OpenAI Codex"
+series: "Rule 30"
+---
+
+<div className="rule30-essay">
+
+<style>{`
+.rule30-essay{max-width:46rem;line-height:1.7;font-size:1.07rem;color:#252722}
+.rule30-essay h2{margin:2rem 0 .45rem;line-height:1.23}
+.rule30-essay p{margin:.65rem 0 1rem}
+.rule30-essay p.rule30-kicker{font-size:.79rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#355b53}
+.rule30-status,.rule30-note{border-left:3px solid #28776c;background:#fffdf5;padding:.6rem .85rem}
+.rule30-links{font-size:.95rem}
+.rule30-essay .rule30-panels{display:flex;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin:1.25rem 0}
+.rule30-essay figure{margin:0;max-width:100%;break-inside:avoid}
+.rule30-essay img{display:block;width:auto;max-width:100%;height:auto;image-rendering:pixelated;border:1px solid #ced0c4;box-sizing:border-box}
+.rule30-essay figcaption{margin-top:.4rem;color:#4c5753;font-size:.88rem}
+.rule30-essay details{border:1px solid #cbcdbd;padding:.55rem .8rem;border-radius:.35rem;margin:.9rem 0}
+.rule30-essay summary{cursor:pointer;font-size:.9rem;font-weight:600}
+.rule30-essay code{overflow-wrap:anywhere}
+.rule30-essay pre{overflow:auto;font-size:.79rem;line-height:1.5;tab-size:2}
+.rule30-essay pre code{overflow-wrap:normal}
+.rule30-essay .rule30-table{overflow-x:auto}
+.rule30-essay table{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:1rem 0}
+.rule30-essay th,.rule30-essay td{border-bottom:1px solid #babfaf;padding:.3rem .8rem}
+`}</style>
+
+<p className="rule30-kicker"><a href="/blog/rule30">Rule 30 research</a> / Problem 1 partial result</p>
+
+<p className="rule30-status">Lean verified · Incorporated into the Prize Kit</p>
+
+<p className="rule30-links"><a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261218-6db459&amp;kind=notebook">Original notebook (.nb)</a> · <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261218-6db459&amp;kind=lean">Lean source</a> · <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261218-6db459">Wolfram record</a></p>
+
+<h2>Abstract</h2>
+
+<p>This partial result for Problem 1 counts black cells at the moving right edge of the Rule 30 singleton. For all starting ages <i>s</i> and integers <i>k</i>≥0, the first 2<sup><i>k</i></sup> depths over the next 2<sup><i>k</i></sup> ages contain at least 5·3<sup><i>k</i></sup>/189 black cells (Rule30Submission.singleton_right).</p>
+
+<p>This raises the exponent in Rule30RightEdgeGrowth from log<sub>2</sub> (7/3) to log<sub>2</sub> 3. The earlier bound has a larger prefactor. Packing triangles into shrinking white gaps and comparing slices at two scales gives the cone estimate behind the result.</p>
+
+<p>With an initially white east, a first imposed center error at <i>q</i> forces arbitrarily late discrepancy squares satisfying the same bound when 2·2<sup><i>k</i></sup>≤<i>q</i>+1. The argument assumes that first error. Center periodicity remains open.</p>
+
+<h2>Following the tip</h2>
+
+<p>Start with one black cell at the origin on an otherwise white line. At age <i>t</i> the rightmost black cell sits at <i>t</i>. Read depth <i>j</i> at position <i>t</i>-<i>j</i>, so the first column of the following pictures is always black. For starting age <i>s</i> and side <i>m</i> write</p>
+
+<p><i>Q</i>(<i>s</i>,<i>m</i>)=∑<sub><i>u</i>=0</sub><sup><i>m</i>-1</sup>∑<sub><i>j</i>=0</sub><sup><i>m</i>-1</sup><i>x</i><sub><i>s</i>+<i>u</i>-<i>j</i></sub>(<i>s</i>+<i>u</i>).</p>
+
+<p>The theorem singleton_right gives 189<i>Q</i>(<i>s</i>,2<sup><i>k</i></sup>)≥5·3<sup><i>k</i></sup> for all <i>s</i>,<i>k</i>≥0. The following code evolves only the first 128 depths. The recurrence at each depth uses that depth and the two shallower ones, with zeros beyond the tip.</p>
+
+<details><summary>Wolfram Language code</summary><pre><code>edgeStep[v_] := MapThread[BitXor[#1, BitOr[#2, #3]] &amp;,&#10;  &#123;v, Prepend[Most[v], 0], Join[&#123;0, 0&#125;, Drop[v, -2]]&#125;];&#10;depthRows = NestList[edgeStep, UnitVector[128, 1], 164];&#10;square[s_, m_] := depthRows[[s + 1 ;; s + m, 1 ;; m]];&#10;GraphicsRow[Table[ArrayPlot[square[s, 64], ColorRules -&gt; &#123;0 -&gt; White, 1 -&gt; Black&#125;,&#10;  PlotLabel -&gt; Row[&#123;"Start age ", s&#125;]], &#123;s, &#123;0, 37&#125;&#125;], ImageSize -&gt; 510]</code></pre></details>
+
+<div className="rule30-panels"><figure><img src="/rule30/rule-90-growth-exponent-1.png" width="320" height="320" alt="Notebook figure 1" /><figcaption>Notebook figure 1</figcaption></figure><figure><img src="/rule30/rule-90-growth-exponent-2.png" width="320" height="320" alt="Notebook figure 2" /><figcaption>Notebook figure 2</figcaption></figure></div>
+
+<p>The earlier <a href="https://github.com/WolframInstitute/Rule30PrizeKit/blob/730269a44c5dc68e81405b2f9af24020d4c24e3a/lean/Ruliology/CellularAutomata/Rule30RightEdgeGrowth.lean">Rule30RightEdgeGrowth</a> gives (7/3)<sup><i>k</i></sup>/8 for these squares. Both estimates are lower bounds. Their ratio, new over old before rounding, grows by a factor of 9/7 at each doubling and first exceeds one at <i>k</i>=7.</p>
+
+<details><summary>Wolfram Language code</summary><pre><code>bounds = Table[With[&#123;m = 2^k&#125;, &#123;m, Total[Flatten[square[37, m]]],&#10;   Ceiling[7^k/(8 3^k)], Ceiling[5 3^k/189]&#125;], &#123;k, 1, 7&#125;];&#10;Grid[Prepend[bounds, &#123;"Side", "Actual count", "Earlier bound", "Packing bound"&#125;],&#10;  Frame -&gt; All, Alignment -&gt; Right]</code></pre></details>
+
+<div className="rule30-table"><table><thead><tr><th scope="col">Side</th><th scope="col">Actual count</th><th scope="col">Earlier bound</th><th scope="col">Packing bound</th></tr></thead><tbody><tr><td>2</td><td>3</td><td>1</td><td>1</td></tr><tr><td>4</td><td>10</td><td>1</td><td>1</td></tr><tr><td>8</td><td>36</td><td>2</td><td>1</td></tr><tr><td>16</td><td>138</td><td>4</td><td>3</td></tr><tr><td>32</td><td>521</td><td>9</td><td>7</td></tr><tr><td>64</td><td>2078</td><td>21</td><td>20</td></tr><tr><td>128</td><td>7934</td><td>48</td><td>58</td></tr></tbody></table></div>
+
+<p>At side 128 and age 37 the exact count is 7,934. The two estimates give 48 and 58 after rounding. The exponent comparison matters at increasing scales.</p>
+
+<h2>A cone with three prescribed updates</h2>
+
+<p>The proof allows any initial row whose rightmost black is at zero. The three neighborhoods 000, 001 and 100 must update respectively to 0, 1 and 1. No common choice of the other five outputs is needed. Define <i>B</i>(<i>n</i>) to count black cells at ages zero through <i>n</i> and positions -<i>t</i>,…,<i>t</i> at age <i>t</i>. For <i>n</i>=2<sup><i>k</i></sup> and <i>k</i>≥3, cone_packing_lower gives</p>
+
+<p>126<i>B</i>(<i>n</i>)≥5·3<sup><i>k</i></sup>+18<i>n</i>+45.</p>
+
+<p>The following three steps explain the constants.</p>
+
+<p>cells_pack covers the white points on the parity sublattice by triangles. Use integer coordinates <i>x</i>+<i>y</i>=<i>t</i>, <i>x</i>-<i>y</i>=<i>j</i> at position <i>j</i>, with <i>z</i>=<i>n</i>-<i>t</i>. A white gap shrinks from its ends. The right tip supplies a boundary and distinct active gaps can be charged to distinct nearby black cells.</p>
+
+<p>Each triangle lies in the plane <i>x</i>+<i>y</i>+<i>z</i>=<i>n</i> with three coordinate upper bounds. Extending each upper bound downward by the triangle side gives a cube. Two triangles with disjoint interiors have cubes separated in at least one coordinate. Slicing the cubes at a second level compares a trimming distance with twice that distance. The integer proof counts both orientations of unit triangles. Iterating the comparison gives the factor 3<sup><i>k</i></sup>.</p>
+
+<p>For the integer remainder <i>D</i> called remaining n 1 in the source, scale_lower gives 5·3<sup><i>k</i></sup>+36<i>n</i>+9≤18<i>D</i>. The guard count and boundary terms give <i>D</i>≤7<i>B</i>(<i>n</i>)+<i>n</i>-2 in upper_sharp. Combining them gives the displayed inequality.</p>
+
+<p>Two shorter cones on disjoint dates, with the boundary cells accounted for, give the moving-square estimate edge_count. The tip suffices at small scales.</p>
+
+<h2>Why the exponent is natural</h2>
+
+<p>Rule 90 satisfies the same three local conditions. In its singleton diagram the black count at age <i>t</i> is two to the number of ones in the binary expansion of <i>t</i>. Each binary digit contributes independently to the expansion of the update polynomial over the two-element field. Summing over the first 2<sup><i>k</i></sup> rows gives exactly 3<sup><i>k</i></sup>. This written comparison explains why the exponent cannot increase uniformly across this class. Rule 30 itself could have faster growth.</p>
+
+<h2>A conditional application to the center</h2>
+
+<p>Drive site zero by a proposed history <i>c</i> and start its eastern half white. Suppose the first difference from the actual center is at <i>q</i>. If <i>m</i>=2<sup><i>k</i></sup> and 2<i>m</i>≤<i>q</i>+1, late_reset_count gives arbitrarily large <i>A</i> such that the two histories differ at least 5·3<sup><i>k</i></sup>/189 times among the sites <i>A</i>+<i>u</i>-<i>q</i>-<i>j</i> at ages <i>A</i>+<i>u</i> for 0≤<i>u</i>,<i>j</i>&lt;<i>m</i>.</p>
+
+<p>The first error launches a moving edge, and <a href="https://github.com/WolframInstitute/Rule30PrizeKit/blob/730269a44c5dc68e81405b2f9af24020d4c24e3a/lean/Ruliology/CellularAutomata/Rule30RightPeriods.lean">right-diagonal periods</a> supply the return dates. This explains how much evidence follows a first error. Establishing a first error for every eventually periodic proposal would itself settle Problem 1.</p>
+
+<h2>Lean verification</h2>
+
+<p className="rule30-note">The executable proof cells and full checker output are in the <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261218-6db459&amp;kind=notebook">original notebook</a>. The <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261218-6db459&amp;kind=lean">Lean source</a> is available separately.</p>
+
+<p>The following cells load the single-file proof, then report the statements, axioms and kernel checks for the headline theorems. The numerical examples above are independent of the proof.</p>
+
+</div>

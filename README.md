@@ -58,3 +58,22 @@ The original development copy is in the separate games workspace (`boom-bust/`).
 ## Blog publishing
 
 Posts live in `blogposts/*.mdx` with title/date frontmatter and an optional author. Blog listing and article pages are generated at build time, so publishing a new post currently requires a site rebuild and deployment. A future improvement is to decouple post publishing from full site builds, making it easier to drop in new posts; no CMS refactor is included in the current publishing workflow.
+
+## Résumé Bot
+
+The public chat is at `/chat`. Update its approved public career facts in
+`utils/resumeFacts.ts`. Do not add private contact details or internal customer
+information. The server uses the existing `OPENAI_API_KEY` and defaults to
+`gpt-6-luna`; `RESUME_BOT_MODEL` can override it with a compatible model.
+The old Radiant Quiz page and endpoint have been removed.
+
+To smoke-test against a local fake API, run these in separate terminals:
+
+```sh
+OPENAI_API_KEY=resume-bot-test OPENAI_BASE_URL=http://127.0.0.1:4314/v1 npm run dev -- --hostname 127.0.0.1 --port 4313
+node tests/resume-bot-smoke.mjs
+```
+
+This checks the request and response contract without making paid requests. Before
+deploying, try a career question, a follow-up, and an out-of-scope question in an
+authenticated staging environment to verify model access and answer quality.

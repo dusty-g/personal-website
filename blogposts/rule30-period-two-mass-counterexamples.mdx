@@ -1,0 +1,100 @@
+---
+title: "Arbitrarily large counterexamples to the sharp period-two mass conjectures"
+date: "2026-11-24"
+displayDate: "2026-11-24 · Original submission"
+author: "Dusty Galindo with OpenAI Codex"
+series: "Rule 30"
+---
+
+<div className="rule30-essay">
+
+<style>{`
+.rule30-essay{max-width:46rem;line-height:1.7;font-size:1.07rem;color:#252722}
+.rule30-essay h2{margin:2rem 0 .45rem;line-height:1.23}
+.rule30-essay p{margin:.65rem 0 1rem}
+.rule30-essay p.rule30-kicker{font-size:.79rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#355b53}
+.rule30-status,.rule30-note{border-left:3px solid #28776c;background:#fffdf5;padding:.6rem .85rem}
+.rule30-links{font-size:.95rem}
+.rule30-essay .rule30-panels{display:flex;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin:1.25rem 0}
+.rule30-essay figure{margin:0;max-width:100%;break-inside:avoid}
+.rule30-essay img{display:block;width:auto;max-width:100%;height:auto;image-rendering:pixelated;border:1px solid #ced0c4;box-sizing:border-box}
+.rule30-essay figcaption{margin-top:.4rem;color:#4c5753;font-size:.88rem}
+.rule30-essay details{border:1px solid #cbcdbd;padding:.55rem .8rem;border-radius:.35rem;margin:.9rem 0}
+.rule30-essay summary{cursor:pointer;font-size:.9rem;font-weight:600}
+.rule30-essay code{overflow-wrap:anywhere}
+.rule30-essay pre{overflow:auto;font-size:.79rem;line-height:1.5;tab-size:2}
+.rule30-essay pre code{overflow-wrap:normal}
+.rule30-essay .rule30-table{overflow-x:auto}
+.rule30-essay table{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:1rem 0}
+.rule30-essay th,.rule30-essay td{border-bottom:1px solid #babfaf;padding:.3rem .8rem}
+`}</style>
+
+<p className="rule30-kicker"><a href="/blog/rule30">Rule 30 research</a> / Problem 1 partial result</p>
+
+<p className="rule30-status">Lean verified · Incorporated into the Prize Kit</p>
+
+<p className="rule30-links"><a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261124-61c7cb&amp;kind=notebook">Original notebook (.nb)</a> · <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261124-61c7cb&amp;kind=lean">Lean source</a> · <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261124-61c7cb">Wolfram record</a></p>
+
+<h2>Abstract</h2>
+
+<p>For every threshold <i>M</i>, the fixed-white-wall system of Rule30PeriodTwoMass has a finite seed with a valid G trace of length <i>H</i>≥<i>M</i> and weight <i>A</i> satisfying <i>H</i>=7<i>A</i>+9 (Rule30Submission.recurring_mass_counterexamples). There are also arbitrarily large even lengths satisfying <i>H</i>=7<i>A</i>+8 (Rule30Submission.recurring_even_mass_counterexamples). Thus any floor <i>H</i>≤<i>q</i><i>A</i>+<i>d</i> with natural coefficients requires <i>q</i>≥7 and, if <i>q</i>=7, <i>d</i>≥9.</p>
+
+<p>The original submission established the proposed sharp inequality through length 90 in Lean and reported exhaustive searches through 300. A seed of weight 77 already contradicts both ConjS and ConjSEven at length 540. To obtain unbounded families, cut the known seven-spaced background, append a finite suffix, and follow the disturbance as it travels toward the wall. In these coordinates every additional bit at most doubles the period, so a shift of the cut preserves a fixed number of subsequent wall tests and the excess over 7<i>A</i>.</p>
+
+<p>The existence of some linear floor, the period-two question for the single seed, and Prize Problem 1 remain open.</p>
+
+<h2>The period-two question</h2>
+
+<p>Start Rule 30 with one black cell on an otherwise white infinite row. Each cell becomes its left neighbor XOR the OR of itself and its right neighbor. The first 40 generations and the first 18 center readings give a finite view of the sequence in Prize Problem 1.</p>
+
+<details><summary>Wolfram Language code</summary><pre><code>ArrayPlot[CellularAutomaton[30, &#123;&#123;1&#125;, 0&#125;, 40], Frame -&gt; False]</code></pre></details>
+
+<div className="rule30-panels"><figure><img src="/rule30/period-two-mass-counterexamples-1.png" width="580" height="294" alt="Notebook figure 1" /><figcaption>Notebook figure 1</figcaption></figure></div>
+
+<details><summary>Wolfram Language code</summary><pre><code>Flatten[CellularAutomaton[30, &#123;&#123;1&#125;, 0&#125;, &#123;17, &#123;&#123;0&#125;&#125;&#125;]]</code></pre></details>
+
+<details><summary>Notebook output</summary><pre><code>&#123;1,1,0,1,1,1,0,0,1,1,0,0,0,1,0,1,1,0&#125;</code></pre></details>
+
+<p>If the single-seed center eventually alternates, the kit shows that a finite row beside a permanently white boundary has a wall trace satisfying three tests at every length. It starts white, is black at every odd tick, and contains a black reading in each consecutive pair of even ticks. Such a trace prefix is called a G word. The row is encoded by a natural number <i>Y</i> with bit zero next to the wall. The trace reads bit zero of the iterates of <i>F</i>(<i>Y</i>)=(<i>Y</i>≫1)⊕(<i>Y</i>∨(<i>Y</i>≪1)). For <i>Y</i>&lt;2<sup><i>H</i></sup>, its weight <i>A</i> counts its black sites below <i>H</i>. The two sharp conjectures proposed in the kit require respectively 7<i>A</i>≥<i>H</i>+4 and 7<i>A</i>≥<i>H</i>+5 for even <i>H</i>.</p>
+
+<h2>A 77-cell counterexample</h2>
+
+<p>Let <i>E</i>(<i>n</i>)=20+2(128<sup><i>n</i></sup>-1)/127. Its black sites are 2 and 4 and the <i>n</i> sites 1+7<i>i</i> for 0≤<i>i</i>&lt;<i>n</i>. The row <i>E</i>(75) fits in the first 540 sites. Its first 541 readings pass the G tests, and tick 541 fails. At <i>H</i>=540 both conjectures would require more than 7·77=539.</p>
+
+<details><summary>Wolfram Language code</summary><pre><code>step[x_Integer] := BitXor[BitShiftRight[x, 1], BitOr[x, BitShiftLeft[x, 1]]];&#10;spaced[n_Integer] := 20 + 2 Quotient[128^n - 1, 127];&#10;seed = spaced[75];&#10;readings = Mod[NestList[step, seed, 541], 2];&#10;passes[bits_, t_] := Which[t == 0, bits[[1]] == 0, OddQ[t], bits[[t + 1]] == 1, True, Max[bits[[t - 1]], bits[[t + 1]]] == 1];&#10;&#123;DigitCount[seed, 2, 1], SelectFirst[Range[0, 541], !passes[readings, #] &amp;], 7 DigitCount[seed, 2, 1]&#125;</code></pre></details>
+
+<details><summary>Notebook output</summary><pre><code>&#123;77,541,539&#125;</code></pre></details>
+
+<p>The three values are the seed weight 77, the first failed tick 541, and the right-hand side 539. The following plot compares the wall trace around the arrival of the cut with that of the longer seven-spaced row <i>E</i>(100). The longer row still agrees there with the infinite background, because its cut is at site 701.</p>
+
+<details><summary>Wolfram Language code</summary><pre><code>longer = Mod[NestList[step, spaced[100], 546], 2];&#10;shorter = Mod[NestList[step, seed, 546], 2];&#10;ArrayPlot[&#123;longer[[519 ;; 547]], shorter[[519 ;; 547]]&#125;, Frame -&gt; True, FrameLabel -&gt; &#123;"time 518 through 546", "longer row above, shorter below"&#125;, AspectRatio -&gt; 1/6, Mesh -&gt; All]</code></pre></details>
+
+<div className="rule30-panels"><figure><img src="/rule30/period-two-mass-counterexamples-2.png" width="232" height="16" alt="Notebook figure 2" /><figcaption>Notebook figure 2</figcaption></figure></div>
+
+<h2>Moving the cut</h2>
+
+<p>The infinite row with the same seven-site spacing occurs in the original conjecture as the 2-adic seed 2538/127. Its bulk has spatial period seven and repeats every four ticks. The wall contributes a finite boundary layer with an eight-tick cycle after the initial time. Start a finite suffix <i>q</i> at site <i>D</i>=1+7<i>n</i>, the first omitted spike. Before the cut reaches the wall, the two unperturbed bits entering a strip that moves with the disturbance repeat every 28 ticks. Each successive strip bit evolves by XOR with a function of the two previous bits. Over a period of those inputs it either stays fixed or flips, so adding a strip bit can at most double the period.</p>
+
+<p>For any <i>n</i>≥3, suffix <i>q</i>, and lookahead <i>w</i>, replacing <i>n</i> by <i>n</i>+8·2<sup><i>w</i></sup> preserves the G tests through the corresponding length <i>D</i>+<i>w</i>. The site-weight formula is <i>n</i>+2 plus the number of ones in the bottom <i>w</i> bits of <i>q</i>. Thus the shift increases <i>H</i> by exactly seven times the increase in <i>A</i>. With <i>n</i>=2635 and <i>q</i>=2<sup>17</sup>, the weight is 2638. Taking <i>w</i>=28 gives the even length 18474 and excess eight. Taking <i>w</i>=29 gives length 18475 and excess nine. Iterating the respective shifts gives both unbounded families.</p>
+
+<p>The weight increases without bound along these families. A smaller natural slope can never be repaired by a fixed intercept. At slope seven the excess-nine family forces an intercept of nine or more.</p>
+
+<h2>Formal proof and checks</h2>
+
+<p className="rule30-note">The executable proof cells and full checker output are in the <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261124-61c7cb&amp;kind=notebook">original notebook</a>. The <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261124-61c7cb&amp;kind=lean">Lean source</a> is available separately.</p>
+
+<p>The source below imports Rule30PrizeKit. The named conjectures postdate the official verifier snapshot. This notebook reproduces their definitions from Rule30PeriodTwoMass. The companion catalog module proves the same results directly using the named definitions in that module.</p>
+
+<p>The suffix recurrence compares two cuts with the same suffix. The weight formula then determines how each admissible horizon moves relative to 7<i>A</i>.</p>
+
+<h2>Scope and references</h2>
+
+<p>Each witness is a finite starting row with a valid wall trace over its own finite horizon. These families rule out the stated sharp bounds. Whether any one finite row has a valid wall trace forever, whether another linear floor holds for all finite G words, and whether the original center eventually repeats all remain open.</p>
+
+<p><a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261109-4dce4d">The conjectures, finite checks and known seven-spaced background</a></p>
+
+<p><a href="https://github.com/WolframInstitute/Rule30PrizeKit/blob/5cf98745d14ad347bd2ec59e9d8c9666b682d456/lean/Ruliology/CellularAutomata/Rule30PeriodTwoMass.lean">The current kit's named conjectures and the reduction to period two</a></p>
+
+<p><a href="https://github.com/WolframInstitute/Rule30PrizeKit/tree/5fb591588cfa869bfdc47946799b5ddd70a903d1">The verifier's version of the prize kit</a></p>
+
+</div>

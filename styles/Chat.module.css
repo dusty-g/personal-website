@@ -1,85 +1,65 @@
+.description, .conversation {
+  width: 100%;
+  max-width: 42rem;
+}
 .conversation {
-    width: 80%;
-    margin: 0 auto;
-    max-width: 600px;
-  }
-  
-  .message {
-    margin: 10px 0;
-    padding: 10px;
-    border-radius: 5px;
-    white-space: pre-wrap;
-  }
-    /* bold horizontal line */
-  .boldLine {
-    border: 0;
-    height: 4px;
-    background: #333;
-    background-image: linear-gradient(to right, #ccc, #333, #ccc);
-    margin-bottom: 1rem;
-  }
-  .description {
-    width: 80%;
-  }
-  .message_role {
-    font-weight: bold;
-  }
-  
-  .message_content {
-    margin-left: 5px;
-  }
-  
-  .user_message {
-    background-color: #f0f0f0;
-    color: #000;
-    text-align: right;
-    
-  }
-  
-  .assistant_message {
-    background-color: #7db1ee;
-    color: black;
-  }
-  
-  .textInput {
-    width: 70%;
-    padding: 10px;
-    border: 1px solid #ddd;
-    border-radius: 5px;
-    margin-right: 10px;
-  }
-  
-  .submitButton {
-    /* add a little space above the button */
-    margin-top: 10px;
-    padding: 10px 20px;
-    border: none;
-    border-radius: 5px;
-    background-color: #0070f3;
-    color: #fff;
-    cursor: pointer;
-  }
-  .submitButton[disabled] {
-    background-color: grey;
-  }
-  .submitButton[disabled]:hover {
-    background-color: grey;
-  }
-  
-  .submitButton:hover {
-    background-color: #0056b3;
-  }
-  
-  .spinner {
-    border: 4px solid rgba(0, 0, 0, 0.1);
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    border-left-color: #000;
-    animation: spin 1s linear infinite;
-  }
-  
-  @keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-  }
+  margin: 1.25rem 0;
+}
+.message {
+  margin: .75rem 0;
+  padding: .8rem 1rem;
+  border-radius: .65rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #132234;
+}
+.user_message {
+  background: #f0f0f0;
+  margin-left: 8%;
+}
+.assistant_message {
+  background: #dcecfb;
+  margin-right: 8%;
+}
+.starters, .controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.starters button, .reset {
+  border: 1px solid #73839a;
+  border-radius: .5rem;
+  background: #fff;
+  color: #163049;
+  padding: .5rem .75rem;
+}
+.composer {
+  margin-top: 1rem;
+}
+.composer label {
+  display: block;
+  margin-bottom: .35rem;
+  font-weight: 600;
+}
+.textInput {
+  flex: 1 1 13rem;
+  min-width: 0;
+  padding: .65rem;
+  border: 1px solid #73839a;
+  border-radius: .5rem;
+  font-size: 1rem;
+}
+.submitButton {
+  padding: .65rem 1rem;
+  border: 0;
+  border-radius: .5rem;
+  background: #0756aa;
+  color: #fff;
+  font: inherit;
+}
+.submitButton:disabled, .starters button:disabled, .reset:disabled {
+  opacity: .6;
+}
+.reset {
+  margin-top: .65rem;
+}

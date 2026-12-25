@@ -16,6 +16,7 @@ export default function BlogIndex({ posts }) {
       <Nav />
       <div style={{ padding: '2rem' }}>
         <h1>Blog</h1>
+        <p><Link href="/blog/rule30">Rule 30 Research</Link>: computational essays and Lean proofs.</p>
         <ul>
           {posts.map((post) => (
             <li key={post.slug} style={{ marginBottom: '1rem' }}>
@@ -37,7 +38,11 @@ export default function BlogIndex({ posts }) {
 }
 
 export async function getStaticProps() {
-  const posts = getAllPosts();
-  console.log("posts: " + JSON.stringify(posts)); // Use JSON.stringify
+  const posts = getAllPosts()
+    .filter((post) => post.series !== 'Rule 30')
+    .map(({ slug, title, date, displayDate, author }) => ({
+      slug, title: title || null, date: date || null,
+      displayDate: displayDate || null, author: author || null,
+    }));
   return { props: { posts } };
 }
