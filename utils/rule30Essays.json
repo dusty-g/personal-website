@@ -1,0 +1,134 @@
+[
+  {
+    "id": "R30-20261124-61c7cb",
+    "slug": "rule30-period-two-mass-counterexamples",
+    "date": "2026-11-24",
+    "title": "Arbitrarily large counterexamples to the sharp period-two mass conjectures",
+    "kit": true,
+    "proof": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261124-61c7cb&kind=lean",
+    "notebook": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261124-61c7cb&kind=notebook",
+    "page": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261124-61c7cb",
+    "description": "How long can a finite starting row sustain an alternating-center test? These constructions beat two proposed limits, while leaving open whether the actual single-seed center can alternate forever."
+  },
+  {
+    "id": "R30-20261124-29afb4",
+    "slug": "rule30-seven-white-gaps",
+    "date": "2026-11-24",
+    "title": "Seven-white gaps in cyclic pulse trains of Rule 30",
+    "kit": true,
+    "proof": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261124-29afb4&kind=lean",
+    "notebook": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261124-29afb4&kind=notebook",
+    "page": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261124-29afb4",
+    "description": "An endlessly repeating center pattern with one black tick followed by seven white ticks is impossible. The proof also rules out a broader family of repeating gap patterns."
+  },
+  {
+    "id": "R30-20261125-70fb8c",
+    "slug": "rule30-horizontal-word-diversity",
+    "date": "2026-11-25",
+    "title": "Horizontal word diversity and eventual periodicity in Rule 30",
+    "kit": true,
+    "proof": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261125-70fb8c&kind=lean",
+    "notebook": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261125-70fb8c&kind=notebook",
+    "page": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261125-70fb8c",
+    "description": "Count the different patterns you can read across a row. A repeating center would limit how fast that collection grows, so sufficiently fast growth would rule out repetition."
+  },
+  {
+    "id": "R30-20261125-fa5c14",
+    "slug": "rule30-disjoint-pairs",
+    "date": "2026-11-25",
+    "title": "Disjoint pairs at one width in the Rule 30 singleton",
+    "kit": true,
+    "proof": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261125-fa5c14&kind=lean",
+    "notebook": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261125-fa5c14&kind=notebook",
+    "page": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261125-fa5c14",
+    "description": "Find pairs of rows that look identical near the center and differ just one cell farther left. If enough such pairs keep appearing at larger widths, they would rule out a repeating center."
+  },
+  {
+    "id": "R30-20261125-0c0abf",
+    "slug": "rule30-eastern-strip-histories",
+    "date": "2026-11-25",
+    "title": "Which Rule 30 strip histories extend to the east?",
+    "kit": true,
+    "proof": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261125-0c0abf&kind=lean",
+    "notebook": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261125-0c0abf&kind=notebook",
+    "page": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261125-0c0abf",
+    "description": "A pattern can look valid in a narrow strip and still be impossible to extend to the right. The essay gives an exact test for one extra column and shows why checking short stretches doesn’t suffice for two."
+  },
+  {
+    "id": "R30-20261206-b5fe6a",
+    "slug": "rule30-settled-black-diagonal",
+    "date": "2026-12-06",
+    "title": "Reusing one settled black diagonal to bound periodic template runs in Rule 30",
+    "kit": true,
+    "proof": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261206-b5fe6a&kind=lean",
+    "notebook": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261206-b5fe6a&kind=notebook",
+    "page": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261206-b5fe6a",
+    "description": "A single shared black cell can serve as an anchor for tracing a matching pattern backward, step after step. That makes it possible to bound how long some repeating templates can match Rule 30."
+  },
+  {
+    "id": "R30-20261207-797f9f",
+    "slug": "rule30-sixteen-roots",
+    "date": "2026-12-07",
+    "title": "One two-site gap carries sixteen roots at the Rule 30 center",
+    "kit": true,
+    "proof": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261207-797f9f&kind=lean",
+    "notebook": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261207-797f9f&kind=notebook",
+    "page": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261207-797f9f",
+    "description": "Trace which white cells are responsible for readings of the center. For a family of 16-root groups, a two-cell gap carries all the group’s assigned readings, and the other 15 roots contribute none."
+  },
+  {
+    "id": "R30-20261212-90eb96",
+    "slug": "rule30-mirror-comparison",
+    "date": "2026-12-12",
+    "title": "An aperiodic mirror comparison within four cells of the Rule 30 center",
+    "kit": true,
+    "proof": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261212-90eb96&kind=lean",
+    "notebook": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261212-90eb96&kind=notebook",
+    "page": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261212-90eb96",
+    "description": "Compare cells the same distance left and right of the center. At least one of the four nearest pairs has a match-or-mismatch sequence that never settles into a loop."
+  },
+  {
+    "id": "R30-20261212-89895b",
+    "slug": "rule30-moving-right-edge",
+    "date": "2026-12-12",
+    "title": "A power lower bound for black cells near the right edge of Rule 30",
+    "kit": true,
+    "proof": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261212-89895b&kind=lean",
+    "notebook": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261212-89895b&kind=notebook",
+    "page": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261212-89895b",
+    "description": "Follow the expanding right edge and count black cells in a square that moves with it. The count must grow at least as a power of the square’s side length, wherever you start."
+  },
+  {
+    "id": "R30-20261218-0615ce",
+    "slug": "rule30-period-bounds",
+    "date": "2026-12-18",
+    "title": "Single-exponential bounds on Rule 30 periods from changes and black dates",
+    "kit": true,
+    "proof": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261218-0615ce&kind=lean",
+    "notebook": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261218-0615ce&kind=notebook",
+    "page": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261218-0615ce",
+    "description": "If the center ever repeats, its period can’t be arbitrarily long while containing only a few black ticks or color changes. The paper proves a separate upper bound for each count."
+  },
+  {
+    "id": "R30-20261218-6db459",
+    "slug": "rule30-rule-90-growth-exponent",
+    "date": "2026-12-18",
+    "title": "The Rule 90 growth exponent at the moving right edge of Rule 30",
+    "kit": true,
+    "proof": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261218-6db459&kind=lean",
+    "notebook": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261218-6db459&kind=notebook",
+    "page": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261218-6db459",
+    "description": "An improved count shows the moving right edge has at least as much black-cell growth, in its exponent, as the Sierpiński-like pattern from Rule 90. It is a lower bound, not a claim that the two patterns are the same."
+  },
+  {
+    "id": "R30-20261218-0c6701",
+    "slug": "rule30-linear-factor-growth",
+    "date": "2026-12-18",
+    "title": "Linear factor growth for adjacent columns and mirror comparisons in Rule 30",
+    "kit": true,
+    "proof": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261218-0c6701&kind=lean",
+    "notebook": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261218-0c6701&kind=notebook",
+    "page": "https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261218-0c6701",
+    "description": "Read a length‑n stretch from two adjacent columns, or from the four mirror comparisons together. The number of distinct stretches grows at least linearly and exceeds n by a growing margin. The Prize Kit includes a stronger revision of this result."
+  }
+]

@@ -1,0 +1,126 @@
+---
+title: "A power lower bound for black cells near the right edge of Rule 30"
+date: "2026-12-12"
+displayDate: "2026-12-12 · Original submission"
+author: "Dusty Galindo with OpenAI Codex"
+series: "Rule 30"
+---
+
+<div className="rule30-essay">
+
+<style>{`
+.rule30-essay{max-width:46rem;line-height:1.7;font-size:1.07rem;color:#252722}
+.rule30-essay h2{margin:2rem 0 .45rem;line-height:1.23}
+.rule30-essay p{margin:.65rem 0 1rem}
+.rule30-essay p.rule30-kicker{font-size:.79rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#355b53}
+.rule30-status,.rule30-note{border-left:3px solid #28776c;background:#fffdf5;padding:.6rem .85rem}
+.rule30-links{font-size:.95rem}
+.rule30-essay .rule30-panels{display:flex;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin:1.25rem 0}
+.rule30-essay figure{margin:0;max-width:100%;break-inside:avoid}
+.rule30-essay img{display:block;width:auto;max-width:100%;height:auto;image-rendering:pixelated;border:1px solid #ced0c4;box-sizing:border-box}
+.rule30-essay figcaption{margin-top:.4rem;color:#4c5753;font-size:.88rem}
+.rule30-essay details{border:1px solid #cbcdbd;padding:.55rem .8rem;border-radius:.35rem;margin:.9rem 0}
+.rule30-essay summary{cursor:pointer;font-size:.9rem;font-weight:600}
+.rule30-essay code{overflow-wrap:anywhere}
+.rule30-essay pre{overflow:auto;font-size:.79rem;line-height:1.5;tab-size:2}
+.rule30-essay pre code{overflow-wrap:normal}
+.rule30-essay .rule30-table{overflow-x:auto}
+.rule30-essay table{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:1rem 0}
+.rule30-essay th,.rule30-essay td{border-bottom:1px solid #babfaf;padding:.3rem .8rem}
+`}</style>
+
+<p className="rule30-kicker"><a href="/blog/rule30">Rule 30 research</a> / Problem 1 partial result</p>
+
+<p className="rule30-status">Lean verified · Incorporated into the Prize Kit</p>
+
+<p className="rule30-links"><a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261212-89895b&amp;kind=notebook">Original notebook (.nb)</a> · <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261212-89895b&amp;kind=lean">Lean source</a> · <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261212-89895b">Wolfram record</a></p>
+
+<h2>Abstract</h2>
+
+<p>For the single black seed in Rule 30, choose any starting age <i>A</i>≥0 and integer <i>k</i>≥0. Put <i>m</i>=2<sup><i>k</i></sup>. Over the next <i>m</i> rows starting at <i>A</i>, the first <i>m</i> depths from the moving right tip contain <i>M</i>≥(7/3)<sup><i>k</i></sup>/8 black cells (Rule30Submission.singleton_edge_growth). The same bound holds in every square with the right-edge recurrence, a black tip and an alternating second depth (Rule30Submission.local_edge_growth).</p>
+
+<p>For <i>k</i>≥1, selecting balanced depths in Rule30ConeCube gives (<i>k</i>+1)<i>m</i>/2. The new bound grows as a power of <i>m</i> with exponent log<sub>2</sub> (7/3) and exceeds that estimate from <i>k</i>=32 onward.</p>
+
+<p>White gaps ending at black cells start smaller squares. Two depth thresholds bound their total side length from below. Controlling their overlap at each scale closes the induction.</p>
+
+<p>This partial result for Problem 1 concerns moving sites. It leaves both positive limiting density and center periodicity open.</p>
+
+<h2>The center question</h2>
+
+<p>At every tick, Rule 30 replaces a bit by the XOR of its left neighbor and the OR of the bit and its right neighbor. Start with one black cell at the origin on an infinite white line. Does the sequence at the origin ever settle into a repeating pattern? The panel on the right isolates that fixed column from the first 33 rows.</p>
+
+<details><summary>Wolfram Language code</summary><pre><code>seedRows = CellularAutomaton[30, &#123;&#123;1&#125;, 0&#125;, 32];&#10;GraphicsRow[&#123;&#10;  ArrayPlot[seedRows, ColorRules -&gt; &#123;0 -&gt; White, 1 -&gt; Black&#125;,&#10;    PlotLabel -&gt; "Single seed", ImageSize -&gt; 340],&#10;  ArrayPlot[seedRows[[All, &#123;33&#125;]], ColorRules -&gt; &#123;0 -&gt; White, 1 -&gt; Black&#125;,&#10;    AspectRatio -&gt; 6, PlotLabel -&gt; "Center", ImageSize -&gt; 55]&#125;,&#10;  Spacings -&gt; 16, ImageSize -&gt; 440]</code></pre></details>
+
+<div className="rule30-panels"><figure><img src="/rule30/moving-right-edge-1.png" width="325" height="165" alt="Single seed" /><figcaption>Single seed</figcaption></figure><figure><img src="/rule30/moving-right-edge-2.png" width="38" height="370" alt="Center" /><figcaption>Center</figcaption></figure></div>
+
+<h2>A square that moves with the tip</h2>
+
+<p>Start with one black cell at the origin on the infinite white line. At age <i>t</i>, depth <i>j</i> means site <i>t</i>-<i>j</i>. Put <i>R</i><sub><i>j</i></sub>(<i>t</i>)=<i>x</i><sub><i>t</i>-<i>j</i></sub>(<i>t</i>). For all starting ages <i>A</i> and all <i>k</i>≥0, set <i>m</i>=2<sup><i>k</i></sup> and count</p>
+
+<p><i>M</i>(<i>A</i>,<i>m</i>)=∑<sub><i>t</i>=0</sub><sup><i>m</i>-1</sup>∑<sub><i>j</i>=0</sub><sup><i>m</i>-1</sup><i>R</i><sub><i>j</i></sub>(<i>A</i>+<i>t</i>).</p>
+
+<p>The right tip <i>R</i><sub>0</sub> stays black, <i>R</i><sub>1</sub> alternates and each further depth evolves by</p>
+
+<p><i>R</i><sub><i>j</i>+2</sub>(<i>t</i>+1)=<i>R</i><sub><i>j</i>+2</sub>(<i>t</i>)⊕(<i>R</i><sub><i>j</i>+1</sub>(<i>t</i>)∨<i>R</i><sub><i>j</i></sub>(<i>t</i>)).</p>
+
+<p>Depth zero is at the left of the picture below. The true right edge is therefore drawn as a vertical black line. Only the displayed depths are needed for this computation. The first picture begins at the seed and the second begins at age 37.</p>
+
+<details><summary>Wolfram Language code</summary><pre><code>advanceEdge[v_] := MapThread[BitXor[#1, BitOr[#2, #3]] &amp;,&#10;  &#123;v, Prepend[Most[v], 0], Join[&#123;0, 0&#125;, Drop[v, -2]]&#125;];&#10;edgeRows = NestList[advanceEdge, UnitVector[128, 1], 164];&#10;edgeSquare[a_, m_] := edgeRows[[a + 1 ;; a + m, 1 ;; m]];&#10;GraphicsRow[Table[ArrayPlot[edgeSquare[a, 64],&#10;  ColorRules -&gt; &#123;0 -&gt; White, 1 -&gt; Black&#125;, Frame -&gt; True,&#10;  PlotLabel -&gt; Row[&#123;"Starting age ", a&#125;]], &#123;a, &#123;0, 37&#125;&#125;], ImageSize -&gt; 510]</code></pre></details>
+
+<div className="rule30-panels"><figure><img src="/rule30/moving-right-edge-3.png" width="320" height="320" alt="Notebook figure 3" /><figcaption>Notebook figure 3</figcaption></figure><figure><img src="/rule30/moving-right-edge-4.png" width="320" height="320" alt="Notebook figure 4" /><figcaption>Notebook figure 4</figcaption></figure></div>
+
+<h2>What improves over the diagonal count</h2>
+
+<p>For <i>k</i>≥1 the Kit already gives a superlinear comparison bound. In <a href="https://github.com/WolframInstitute/Rule30PrizeKit/blob/4eb0a06afe64659d16263168aa14e9f9630764c9/lean/Ruliology/CellularAutomata/Rule30ConeCube.lean">Rule30ConeCube</a>, d_bounds and d_ne_of_lt give distinct positive depths <i>d</i><sub><i>j</i></sub>&lt;<i>m</i> for 0≤<i>j</i>&lt;<i>k</i>-1. By fresh_digit, shifting the age by 2<sup><i>j</i></sup> complements the bit at that depth. Each full block of 2<sup><i>j</i>+1</sup> rows therefore contains exactly half black. The <i>k</i>-1 selected depths and the tip together give (<i>k</i>+1)<i>m</i>/2 black cells in every such square.</p>
+
+<p>The new bound (7/3)<sup><i>k</i></sup>/8 eventually exceeds that count. The small cases show why it is useful to distinguish a better asymptotic exponent from a tighter estimate at every scale. The table compares the exact count at age 37 with both lower bounds. The last value is the first exponent at which the power bound strictly exceeds the comparison bound.</p>
+
+<details><summary>Wolfram Language code</summary><pre><code>counts = Table[With[&#123;m = 2^k&#125;,&#10;  &#123;m, Total[Flatten[edgeSquare[37, m]]], (k + 1) m/2,&#10;   Ceiling[7^k/(8 3^k)]&#125;], &#123;k, 1, 7&#125;];&#10;Column[&#123;Grid[Prepend[counts, &#123;"Side", "Black cells", "Selected depths", "Power bound"&#125;],&#10;   Frame -&gt; All, Alignment -&gt; Right],&#10;  Row[&#123;"First larger exponent k = ",&#10;    SelectFirst[Range[1, 60], (7^# &gt; 4 (# + 1) 6^#) &amp;]&#125;]&#125;]</code></pre></details>
+
+<p>At side 128 the square contains 7,934 black cells. The two lower bounds give 512 and 48 after rounding up. The crossover occurs at <i>k</i>=32. From there the ratio increases since each step multiplies it by 7(<i>k</i>+1)/(6(<i>k</i>+2)).</p>
+
+<h2>How a white gap starts another square</h2>
+
+<p>The theorem local_edge_growth concerns any finite square satisfying only the three local conditions above. Write <i>c</i>=1/8 and <i>b</i>=7/3. Induct on <i>k</i> to prove that the square contains at least <i>c</i><i>b</i><sup><i>k</i></sup> black cells. For <i>k</i>&lt;12 the tip alone suffices.</p>
+
+<p>For <i>k</i>=<i>l</i>+6≥12, put <i>D</i>=2<sup><i>l</i></sup>, so the side is 64<i>D</i>. The first 32<i>D</i> depths contain two squares of half the side, one above the other, contributing at least 2<i>c</i><i>b</i><sup><i>k</i>-1</sup>. Let <i>B</i> denote the remaining black count. It suffices to prove <i>B</i>≥<i>c</i><i>b</i><sup><i>k</i>-1</sup>/3.</p>
+
+<p>A black cell preceded on its row by 2(<i>s</i>-1) white depths stays black for <i>s</i> ticks, counting its initial tick. Indeed, the white interval can shrink by at most two depths per update at the end nearest the tip. The next depth after that black cell alternates. Whenever the square fits, this supplies a smaller square of side <i>s</i> to which the induction applies.</p>
+
+<h2>How many smaller squares fit</h2>
+
+<p>Use rows zero through <i>J</i>=63<i>D</i>. In each row list black depths in (32<i>D</i>,<i>J</i>], prepending 32<i>D</i> as a divider of either color. If a gap of length <i>g</i> between consecutive listed depths ends at a black cell, start squares there at every dyadic side <i>s</i>≤<i>D</i> with 2<i>s</i>≤<i>g</i>+1. Their side sum is at least min (<i>g</i>/2,2<i>D</i>-1), by summing the powers of two. They fit inside the remaining depths and rows.</p>
+
+<p>For an even threshold <i>q</i>≤<i>J</i>, at least <i>J</i>-<i>q</i> of these rows have a black at some depth in [<i>q</i>,<i>J</i>]. To see this, consider two consecutive blocks of <i>J</i>/2 rows. In each block discard an initial segment already reaching <i>q</i>. If any rows remain, the first of them has a deepest black <i>j</i>&lt;<i>q</i> through depth <i>J</i>. This black front advances two depths per tick until it would exceed <i>J</i>. In the remaining block of length <i>L</i> the offsets <i>i</i> with <i>q</i>/2-⌊<i>j</i>/2⌋≤<i>i</i>&lt;<i>L</i>-⌊<i>j</i>/2⌋ therefore reach the threshold. At most <i>q</i>/2 rows per block can miss it.</p>
+
+<p>Taking <i>q</i>=34<i>D</i> gives at least 29<i>D</i> rows with side sum at least <i>D</i> each. At least 27<i>D</i> of these rows reach 36<i>D</i> and have side sum at least 2<i>D</i>-1. If <i>L</i><sub><i>i</i></sub> counts starts of side 2<sup><i>i</i></sup>, then</p>
+
+<p><i>S</i>=∑<sub><i>i</i>=0</sub><sup><i>l</i></sup><i>L</i><sub><i>i</i></sub>2<sup><i>i</i></sup>≥29<i>D</i><sup>2</sup>+27<i>D</i>(<i>D</i>-1)≥(3557/64)<i>D</i><sup>2</sup>.</p>
+
+<p>At each fixed side <i>s</i>, starts on the same row are separated by at least <i>s</i> depths. A cell can belong to at most <i>s</i> such squares, one per possible starting row. Hence <i>L</i><sub><i>i</i></sub><i>c</i><i>b</i><sup><i>i</i></sup>≤2<sup><i>i</i></sup><i>B</i>. Multiplying by (2/<i>b</i>)<sup><i>i</i></sup> and summing gives</p>
+
+<p><i>c</i><i>S</i>≤<i>B</i>∑<sub><i>i</i>=0</sub><sup><i>l</i></sup>(4/<i>b</i>)<sup><i>i</i></sup>≤(12/5)<i>B</i>(4/<i>b</i>)<sup><i>l</i></sup>.</p>
+
+<p>Since <i>D</i><sup>2</sup>=4<sup><i>l</i></sup> and (3557/64)(5/12)&gt;<i>b</i><sup>5</sup>/3, this supplies the missing <i>c</i><i>b</i><sup><i>k</i>-1</sup>/3. Lean clears all denominators. The second theorem singleton_edge_growth instantiates the local result using <a href="https://github.com/WolframInstitute/Rule30PrizeKit/blob/4eb0a06afe64659d16263168aa14e9f9630764c9/lean/Ruliology/CellularAutomata/Rule30Diagonals.lean">Rule30Diagonals</a>.</p>
+
+<h2>Application to a proposed center history</h2>
+
+<p>Here is a written consequence explaining the connection to Problem 1. Drive the initially white positive sites with a proposed center history that first differs from the true center at age <i>q</i>≥1. The first difference travels east at unit speed. At its leading site only the left input changes, which toggles the output. Thus at every later age the two diagrams agree at depths below <i>q</i> and differ at depth <i>q</i>.</p>
+
+<p>Take 2<i>m</i>≤<i>q</i>+1. At any multiple <i>A</i>&gt;<i>q</i>+<i>m</i>-1 of 2<sup><i>q</i>+<i>m</i>-1</sup>, the Kit’s R_periodic makes all true depths 1 through <i>q</i>+<i>m</i>-1 white as at age zero. The true square of side <i>m</i> beginning at depth <i>q</i> stays white since it has at least 2(<i>m</i>-1) preceding whites. The trial has a black at depth <i>q</i> with the same preceding whites. Its square satisfies the local theorem. All these sites are strictly east of the center, so there are at least (7/3)<sup><i>k</i></sup>/8 differences there at arbitrarily late returns.</p>
+
+<p>This application assumes a first difference. The two Lean headlines prove the local count and its unconditional singleton instance. Neither forces a proposed periodic center to differ from the genuine center.</p>
+
+<h2>Lean verification</h2>
+
+<p className="rule30-note">The executable proof cells and full checker output are in the <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261212-89895b&amp;kind=notebook">original notebook</a>. The <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261212-89895b&amp;kind=lean">Lean source</a> is available separately.</p>
+
+<p>The embedded proof imports Rule30PrizeKit and the official statement module. The two declarations display their types, axioms and kernel checks. The notebook illustrations play no role in the proof.</p>
+
+<p>The threshold estimate high counts rows that reach a specified depth. supply uses two thresholds to bound the sum of side lengths. overlap limits the number of times these smaller squares can count the same black cell at one scale.</p>
+
+<h2>References</h2>
+
+<p><a href="https://github.com/WolframInstitute/Rule30PrizeKit/blob/4eb0a06afe64659d16263168aa14e9f9630764c9/lean/Ruliology/CellularAutomata/Rule30Diagonals.lean">Right diagonals and periodicity</a>, <a href="https://github.com/WolframInstitute/Rule30PrizeKit/blob/4eb0a06afe64659d16263168aa14e9f9630764c9/lean/Ruliology/CellularAutomata/Rule30ConeCube.lean">balanced depths</a> and <a href="https://github.com/WolframInstitute/Rule30PrizeKit/blob/4eb0a06afe64659d16263168aa14e9f9630764c9/lean/Ruliology/CellularAutomata/Rule30RightEdgeDoublingParity.lean">the criterion for period doubling</a>. The last criterion concerns periods of individual rays. The estimate here counts cells across many rays.</p>
+
+</div>

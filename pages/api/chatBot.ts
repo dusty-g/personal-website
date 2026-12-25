@@ -1,82 +1,51 @@
-import { NextApiRequest, NextApiResponse } from 'next';
-import OpenAI from 'openai';
+import type { NextApiRequest, NextApiResponse } from 'next';
+import { MAX_MESSAGE_LENGTH, readConversation } from '../../utils/resumeChat';
+import { RESUME_INSTRUCTIONS } from '../../utils/resumeFacts';
 
-// Initialize OpenAI API
-const openai = new OpenAI({
-
-  apiKey: process.env.OPENAI_API_KEY,
-});
-
-// The system message helps set the behavior of the assistant.
-const systemContext = {
-    "role":"system", 
-    "content": process.env.SYSTEM_CONTEXT + ` 
-   
-
-Summary:
-    Software developer with 2 years of experience in developing and deploying features and enhancements for various 
-    projects at Amazon using Java, AWS and JavaScript. Skilled in web programming, data structures, algorithms and 
-    object-oriented design. Completed Amazon Technical Academy, a full-time 9-month instructor led software development 
-    training program. Looking for new opportunities to apply my skills and experience in software development.
-EXPERIENCE:
-Technical Support Engineer - Salesforce
-Nov 2023 - Present
-
-Supports Marketing Cloud Engagement, specifically Mobile products such as MobileConnect (SMS marketing), MobilePush (push notifications and SDK support), and WhatsApp.
-
-Software Development Engineer - Amazon.com, Seattle
-    January 2021 - March 2023
-        - Designed, developed and deployed features and enhancements for the Kindle Rewards program using Java, Kotlin, AWS 
-          and JavaScript.
-        - Created a widget that displays Kindle Rewards balance to increase customer engagement.
-        - Improved customer satisfaction and loyalty by adding personalized book recommendations based on customer 
-          preferences and behavior to Kindle Rewards home page.
-        - Boosted Kindle Rewards engagement rates by building a dynamic awareness message at checkout that notifies 
-          eligible customers they have earned points, and links to the Rewards home page.
-        - Ensured high availability and reliability of Kindle Rewards services by participating in an on-call rotation 
-          and resolving issues in a timely manner.
-        - Optimized delivery experience and reduced costs by contributing to a framework that selects the best ship 
-          option for each order based on various factors such as location, inventory and demand.
-        - Streamlined code review process and reduced operational load from partner teams by creating an automated tool 
-          that checks code quality and compliance using Java and AWS Lambda.
-        - Completed Amazon Technical Academy, a full-time 9-month instructor led software development training program 
-          that covers topics such as data structures, algorithms, object-oriented design, web development, databases, 
-          cloud computing and more.
-Prime Air Flight Operations - Amazon.com, Seattle
-    July 2019 - January 2021
-        - Performed pre-flight checks and inspections of drone systems and components.
-        - Monitored and recorded flight data and telemetry using software tools and sensors.
-        - Troubleshot and resolved technical issues and malfunctions during test flights.
-        - Provided feedback and recommendations to engineers and developers on drone performance and functionality.
-        - Followed safety protocols and regulations to ensure compliance and minimize risks.
-Additive Manufacturing Technician - Jabil, Seattle
-    March 2018 - July 2019
-        - Configured and optimized build parameters and settings for various polymer materials and geometries.
-        - Performed post-processing operations such as de-powdering, cleaning, and inspection of printed parts.
-
-SKILLS:
-    Java | AWS | JavaScript | React | Data Structures | Algorithms | Object-Oriented Design | Web Development
-    `};
+export const config = { api: { bodyParser: { sizeLimit: '64kb' } } };
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST');
+    return res.status(405).json({ error: 'Use POST to send a question.' });
+  }
+
+  const messages = readConversation(req.body?.messages);
+  if (!messages) {
+    return res.status(400).json({ error: 'Invalid conversation. Please start a new chat.' });
+  }
+
   try {
-    if (!req.body.messages || !Array.isArray(req.body.messages)) {
-      return res.status(400).json({ error: 'Invalid request body, messages array is required.' });
-    }
+    const apiKey = process.env.OPENAI_API_KEY;
+    if (!apiKey) return res.status(503).json({ error: 'The bot is temporarily unavailable.' });
 
-    let temp_messages = [...req.body.messages];
-    temp_messages.unshift(systemContext);
-    const completion = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
-      messages: temp_messages,
-      temperature: 0.2,
-      max_tokens: 500
+    // The installed SDK predates Luna's reasoning_effort: none.
+    const base = (process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/+$/, '');
+    const response = await fetch(base + '/chat/completions', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(15000),
+      body: JSON.stringify({
+        model: process.env.RESUME_BOT_MODEL || 'gpt-6-luna',
+        messages: [{ role: 'system', content: RESUME_INSTRUCTIONS }, ...messages],
+        max_completion_tokens: 400,
+        reasoning_effort: 'none',
+        store: false,
+      }),
     });
-
-
-    res.status(200).json(completion.choices[0].message);
+    if (!response.ok) {
+      console.error('Résumé Bot upstream error', { status: response.status, requestId: response.headers.get('x-request-id') });
+      return res.status(503).json({ error: 'The bot is temporarily unavailable. Please try again.' });
+    }
+    const completion = await response.json();
+    const content = completion?.choices?.[0]?.message?.content;
+    const answer = typeof content === 'string' ? content.trim() : '';
+    if (!answer) return res.status(502).json({ error: 'No answer came back. Please try again.' });
+    return res.status(200).json({ role: 'assistant', content: answer.length <= MAX_MESSAGE_LENGTH
+      ? answer : answer.slice(0, MAX_MESSAGE_LENGTH - 1).trimEnd() + '…' });
   } catch (error) {
-    console.error(error)
-    res.status(500).json({ error: 'Something went wrong.' });
+    console.error('Résumé Bot completion failed', { type: error instanceof Error ? error.name : 'Unknown' });
+    return res.status(503).json({ error: 'The bot is temporarily unavailable. Please try again.' });
   }
 }

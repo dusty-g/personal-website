@@ -1,0 +1,98 @@
+---
+title: "Which Rule 30 strip histories extend to the east?"
+date: "2026-11-25"
+displayDate: "2026-11-25 · Original submission"
+author: "Dusty Galindo with OpenAI Codex"
+series: "Rule 30"
+---
+
+<div className="rule30-essay">
+
+<style>{`
+.rule30-essay{max-width:46rem;line-height:1.7;font-size:1.07rem;color:#252722}
+.rule30-essay h2{margin:2rem 0 .45rem;line-height:1.23}
+.rule30-essay p{margin:.65rem 0 1rem}
+.rule30-essay p.rule30-kicker{font-size:.79rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#355b53}
+.rule30-status,.rule30-note{border-left:3px solid #28776c;background:#fffdf5;padding:.6rem .85rem}
+.rule30-links{font-size:.95rem}
+.rule30-essay .rule30-panels{display:flex;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin:1.25rem 0}
+.rule30-essay figure{margin:0;max-width:100%;break-inside:avoid}
+.rule30-essay img{display:block;width:auto;max-width:100%;height:auto;image-rendering:pixelated;border:1px solid #ced0c4;box-sizing:border-box}
+.rule30-essay figcaption{margin-top:.4rem;color:#4c5753;font-size:.88rem}
+.rule30-essay details{border:1px solid #cbcdbd;padding:.55rem .8rem;border-radius:.35rem;margin:.9rem 0}
+.rule30-essay summary{cursor:pointer;font-size:.9rem;font-weight:600}
+.rule30-essay code{overflow-wrap:anywhere}
+.rule30-essay pre{overflow:auto;font-size:.79rem;line-height:1.5;tab-size:2}
+.rule30-essay pre code{overflow-wrap:normal}
+.rule30-essay .rule30-table{overflow-x:auto}
+.rule30-essay table{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:1rem 0}
+.rule30-essay th,.rule30-essay td{border-bottom:1px solid #babfaf;padding:.3rem .8rem}
+`}</style>
+
+<p className="rule30-kicker"><a href="/blog/rule30">Rule 30 research</a> / Problem 1 partial result</p>
+
+<p className="rule30-status">Lean verified · Incorporated into the Prize Kit</p>
+
+<p className="rule30-links"><a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261125-0c0abf&amp;kind=notebook">Original notebook (.nb)</a> · <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261125-0c0abf&amp;kind=lean">Lean source</a> · <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261125-0c0abf">Wolfram record</a></p>
+
+<p>Abstract. This partial result for Problem 1 asks when a history computed with a freely chosen right boundary can arise inside a larger Rule 30 evolution. For any two prescribed temporal columns, three local conditions characterize extension through the next eastern update. Requiring one further cell to obey the rule changes the answer: admissibility still has a four-state representation, but its minimal forbidden words have unbounded length. An eight-white periodic driver illustrates the distinction. Two controls on a 32-cell strip encode every binary sequence at selected times. A three-tick contradiction excludes each of those constructed paths from every whole-line evolution. The formal headlines are two_columns, no_finite_window_bound and programmable_without_extension in the Rule30Submission namespace.</p>
+
+<h2>Why the eastern boundary matters</h2>
+
+<p>Rule 30 updates a cell to its left neighbor XOR the OR of itself and its right neighbor. Prize Problem 1 asks whether the central cell, starting from one black cell in a white infinite row, can ever settle into a repeating sequence. Here is that seed evolved for 35 ticks, with its center column shown separately.</p>
+
+<details><summary>Wolfram Language code</summary><pre><code>cells = CellularAutomaton[30, &#123;&#123;1&#125;, 0&#125;, 35];&#10;GraphicsRow[&#123;ArrayPlot[cells, Frame -&gt; False],&#10;  ArrayPlot[cells[[All, &#123;1 + Quotient[Length[First[cells]], 2]&#125;]], Frame -&gt; False,&#10;    AspectRatio -&gt; 4]&#125;, ImageSize -&gt; 420]</code></pre></details>
+
+<div className="rule30-panels"><figure><img src="/rule30/eastern-strip-histories-1.png" width="345" height="175" alt="Notebook figure 1" /><figcaption>Notebook figure 1</figcaption></figure><figure><img src="/rule30/eastern-strip-histories-2.png" width="38" height="370" alt="Notebook figure 2" /><figcaption>Notebook figure 2</figcaption></figure></div>
+
+<p>Suppose we prescribe the center as a clock and simulate a finite strip on its right. Each time step needs one more input bit just beyond the eastern edge. A whole-line evolution supplies that bit from another evolving cell. A strip calculation can choose it freely. We ask when the calculated time traces can also satisfy the missing updates.</p>
+
+<h2>When do two temporal columns extend?</h2>
+
+<p>Call the two prescribed columns <i>L</i> and <i>C</i>. The next two on their right will be <i>R</i> and <i>Z</i>. Set <i>b</i><sub><i>t</i></sub>=<i>L</i><sub><i>t</i></sub>xor<i>C</i><sub><i>t</i>+1</sub>. The update at <i>C</i> is equivalent to <i>C</i><sub><i>t</i></sub>∨<i>R</i><sub><i>t</i></sub>=<i>b</i><sub><i>t</i></sub>. At every white <i>C</i><sub><i>t</i></sub> this determines <i>R</i><sub><i>t</i></sub>. At a black <i>C</i><sub><i>t</i></sub> it requires <i>b</i><sub><i>t</i></sub>=1. The update at <i>R</i> introduces two more tests. In terms of the three-letter alphabet below, the complete list is:</p>
+
+<p>At a black <i>C</i><sub><i>t</i></sub>, require <i>b</i><sub><i>t</i></sub>=1.</p>
+
+<p>Across consecutive whites, a required 1 cannot be followed by a required 0.</p>
+
+<p>Across white–black–white, the two white sites cannot both require a 1.</p>
+
+<p>These tests are necessary and sufficient for the existence of <i>R</i>,<i>Z</i> satisfying the updates at <i>C</i>,<i>R</i> for all <i>t</i>≥0. For sufficiency, set <i>R</i><sub><i>t</i></sub>=<i>b</i><sub><i>t</i></sub> at every white. At a black time choose <i>R</i><sub><i>t</i></sub>=1 exactly when the preceding time was white and required 1. Choose zero if the first time is black. The tests ensure that the resulting <i>R</i> satisfies the one-column condition for some <i>Z</i>. This is the construction in two_columns. The conditions look at at most three successive values of the pair (<i>C</i>,<i>b</i>); computing <i>b</i> itself uses the next value of <i>C</i>.</p>
+
+<h2>Adding a second updated eastern cell</h2>
+
+<p>The three-letter observation also appears in the singleton repetition bound of <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261122-094213">R30-20261122-094213</a>. Write 0 or 1 when <i>C</i> is white and its eastern neighbor is required to have that value. Write 2 when <i>C</i> is black and its eastern neighbor is unrestricted. Such a word can specify actual boundary data (<i>L</i>,<i>C</i>): choose the successive <i>C</i> values from the letters and recover <i>L</i><sub><i>t</i></sub>=<i>b</i><sub><i>t</i></sub>xor<i>C</i><sub><i>t</i>+1</sub>, with <i>b</i><sub><i>t</i></sub>=1 for letter 2. We now require both eastern cells to evolve, allowing one freely chosen bit beyond the second. Two bits of state encode those cells, so we can compute the set of possible states after a word.</p>
+
+<details><summary>Wolfram Language code</summary><pre><code>stripTick[s_, c_, e_, width_] := Mod[&#10;  BitXor[2 s + c, BitOr[s, BitShiftRight[s, 1], 2^(width - 1) e]], 2^width];&#10;advance[states_, a_] := Union[Flatten[Table[&#10;  If[a == 2 || Mod[s, 2] == a, Table[stripTick[s, Boole[a == 2], e, 2], &#123;e, 0, 1&#125;], &#123;&#125;],&#10;  &#123;s, states&#125;]]];&#10;after[word_] := Fold[advance, Range[0, 3], word];&#10;obstruction[n_] := Join[&#123;1, 2, 2&#125;, Flatten[ConstantArray[&#123;0, 2, 0, 2&#125;, n]], &#123;0, 0&#125;];&#10;Table[With[&#123;w = obstruction[n]&#125;, &#123;n, after[w], after[Most[w]], after[Rest[w]]&#125;], &#123;n, 0, 3&#125;]</code></pre></details>
+
+<details><summary>Notebook output</summary><pre><code>&#123;&#123;0,&#123;&#125;,&#123;3&#125;,&#123;0,2,3&#125;&#125;,&#123;1,&#123;&#125;,&#123;3&#125;,&#123;0,2,3&#125;&#125;,&#123;2,&#123;&#125;,&#123;3&#125;,&#123;0,2,3&#125;&#125;,&#123;3,&#123;&#125;,&#123;3&#125;,&#123;0,2,3&#125;&#125;&#125;</code></pre></details>
+
+<p>In all four rows, the full word leaves the empty set. Dropping the last letter leaves &#123;3&#125;; dropping the first leaves &#123;0,2,3&#125;. The same computation proves the pattern for all <i>n</i>. Reading 122 leaves the state set &#123;1,2,3&#125;, while reading 22 preserves &#123;0,1,2,3&#125;. The block 0202 preserves each of those sets. The terminal 00 can distinguish them after any number of repetitions.</p>
+
+<p>Every proper contiguous factor occurs in at least one of the two shortened words, so every such factor is feasible. For any proposed window length <i>L</i>, the word 122(0202)<sup><i>L</i></sup>00 passes every test of length at most <i>L</i> that all feasible words pass. The whole word is infeasible. This gives no_finite_window_bound for all observation words, with arbitrary initial two-bit state and arbitrary input beyond the second cell.</p>
+
+<h2>A programmable strip that fails the extension test</h2>
+
+<p>Drive the western edge black at times <i>t</i>≡7(mod 9) and white at all other times. The strip has 32 cells, with site 1 encoded in bit 0. The partly observed output at time <i>t</i> is the OR of the driver and site 1. The two hexadecimal integers below store eastern controls in temporal order from the least significant bit. The two schedules <i>AB</i> and <i>BA</i> each take 333 ticks, a multiple of nine.</p>
+
+<details><summary>Wolfram Language code</summary><pre><code>stripTick[s_, c_, e_, width_] := Mod[&#10;  BitXor[2 s + c, BitOr[s, BitShiftRight[s, 1], 2^(width - 1) e]], 2^width];&#10;littleBits[h_, len_] := Table[BitGet[FromDigits[h, 16], i], &#123;i, 0, len - 1&#125;];&#10;aa = littleBits["825c14235a1d950cc43874231fc060434108d4", 153];&#10;bb = littleBits["505000008880000080060000080800c08215040900000", 180];&#10;start = FromDigits["1ad47316", 16];&#10;path[control_] := FoldList[&#10;  Function[&#123;r, pair&#125;, stripTick[r, Boole[Mod[pair[[1]], 9] == 7], pair[[2]], 32]],&#10;  start, Transpose[&#123;Range[0, Length[control] - 1], control&#125;]];&#10;paths = &#123;path[Join[aa, bb]], path[Join[bb, aa]]&#125;;&#10;Table[With[&#123;r = paths[[j]], t = &#123;2, 20&#125;[[j]]&#125;,&#10;  &#123;Last[r] == start, BitGet[r[[128]], 0],&#10;    Table[&#123;BitGet[r[[1 + i]], 30], BitGet[r[[1 + i]], 31]&#125;, &#123;i, t, t + 2&#125;]&#125;], &#123;j, 2&#125;]</code></pre></details>
+
+<details><summary>Notebook output</summary><pre><code>&#123;&#123;True,1,&#123;&#123;1,0&#125;,&#123;0,0&#125;,&#123;1,0&#125;&#125;&#125;,&#123;True,0,&#123;&#123;1,0&#125;,&#123;0,0&#125;,&#123;0,0&#125;&#125;&#125;&#125;</code></pre></details>
+
+<p>The two schedules return to the same row and driver phase. At offset 127 the driver is white, and site 1 reads 1 for <i>AB</i> and 0 for <i>BA</i>. Choosing a schedule in each successive block therefore realizes any prescribed binary sequence at times 333<i>n</i>+127.</p>
+
+<p>Now read columns 31 and 32. Starting at tick 2 on <i>AB</i>, they read (1,0),(0,0),(1,0). Starting at tick 20 on <i>BA</i>, they read (1,0),(0,0),(0,0). In both cases the first transition forces cell 33 to start black. Its western neighbor is white, so cell 33 stays black on the next tick regardless of cell 34. Cell 32 must consequently be black on the third tick. Both schedules prescribe white. The argument holds for every choice of the initial row outside the strip, and applies at the first block of every coded sequence.</p>
+
+<p>The kit's Rule30EtherTrapWidth20 uses distinct returning paths to disprove pure-ether trapping up to width 20 for three period-four clocks. We use the same return-path principle for the coding example. The extension criterion and the unbounded minimal forbidden words address a different question about which strip observations satisfy additional genuine eastern updates. <a href="https://github.com/WolframInstitute/Rule30PrizeKit/blob/main/lean/Ruliology/CellularAutomata/Rule30EtherTrapWidth20.lean">Earlier width-20 theorem</a></p>
+
+<h2>Formal proof and checks</h2>
+
+<p className="rule30-note">The executable proof cells and full checker output are in the <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261125-0c0abf&amp;kind=notebook">original notebook</a>. The <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261125-0c0abf&amp;kind=lean">Lean source</a> is available separately.</p>
+
+<p>The source uses the kit's Rule 30 local rule and its packed strip update. The proof of accepts_iff equates the four-state computation with a choice of one external bit and a Rule 30 update at each tick. unbounded_minimal_obstructions verifies the entire family by induction. The two switch schedules use bounded kernel computations for their numerical claims.</p>
+
+<h2>Scope</h2>
+
+<p>The incompatibility concerns the two specified trajectories on the easternmost strip cells. A different trajectory could have the same sampled output. Whether a deterministic right half arising from the singleton can produce that sampled output, and whether the singleton center can eventually follow the eight-white clock, remain open. <a href="https://github.com/WolframInstitute/Rule30PrizeKit/blob/main/lean/Ruliology/CellularAutomata/Rule30Prize.lean">Official problem statements</a></p>
+
+</div>

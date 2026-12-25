@@ -1,0 +1,88 @@
+---
+title: "One two-site gap carries sixteen roots at the Rule 30 center"
+date: "2026-12-07"
+displayDate: "2026-12-07 · Original submission"
+author: "Dusty Galindo with OpenAI Codex"
+series: "Rule 30"
+---
+
+<div className="rule30-essay">
+
+<style>{`
+.rule30-essay{max-width:46rem;line-height:1.7;font-size:1.07rem;color:#252722}
+.rule30-essay h2{margin:2rem 0 .45rem;line-height:1.23}
+.rule30-essay p{margin:.65rem 0 1rem}
+.rule30-essay p.rule30-kicker{font-size:.79rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#355b53}
+.rule30-status,.rule30-note{border-left:3px solid #28776c;background:#fffdf5;padding:.6rem .85rem}
+.rule30-links{font-size:.95rem}
+.rule30-essay .rule30-panels{display:flex;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin:1.25rem 0}
+.rule30-essay figure{margin:0;max-width:100%;break-inside:avoid}
+.rule30-essay img{display:block;width:auto;max-width:100%;height:auto;image-rendering:pixelated;border:1px solid #ced0c4;box-sizing:border-box}
+.rule30-essay figcaption{margin-top:.4rem;color:#4c5753;font-size:.88rem}
+.rule30-essay details{border:1px solid #cbcdbd;padding:.55rem .8rem;border-radius:.35rem;margin:.9rem 0}
+.rule30-essay summary{cursor:pointer;font-size:.9rem;font-weight:600}
+.rule30-essay code{overflow-wrap:anywhere}
+.rule30-essay pre{overflow:auto;font-size:.79rem;line-height:1.5;tab-size:2}
+.rule30-essay pre code{overflow-wrap:normal}
+.rule30-essay .rule30-table{overflow-x:auto}
+.rule30-essay table{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:1rem 0}
+.rule30-essay th,.rule30-essay td{border-bottom:1px solid #babfaf;padding:.3rem .8rem}
+`}</style>
+
+<p className="rule30-kicker"><a href="/blog/rule30">Rule 30 research</a> / Problem 1 partial result</p>
+
+<p className="rule30-status">Lean verified · Incorporated into the Prize Kit</p>
+
+<p className="rule30-links"><a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261207-797f9f&amp;kind=notebook">Original notebook (.nb)</a> · <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261207-797f9f&amp;kind=lean">Lean source</a> · <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261207-797f9f">Wolfram record</a></p>
+
+<h2>The center interval</h2>
+
+<p>Start from one black cell at the origin of an otherwise white infinite line. A center tick is one reading at site zero at an absolute age. For every source age <i>s</i>≥1025 with <i>s</i>≡1(mod 16), mark the two-site gap [173-<i>s</i>,174-<i>s</i>] on row <i>s</i>+66. Its descendants carry every center tick assigned to the sixteen roots <i>s</i>,…,<i>s</i>+15. Each of the last fifteen roots has an empty interval. The first interval can also be empty.</p>
+
+<p>Here is the assignment used in the theorem. On a physical row, mark all interior whites at or east of a delimiter <i>k</i>. A later interior white inherits a mark from its rightmost eligible white parent on the preceding row, strictly west of it. The marked whites form an eastern suffix. At the observer, a tick belongs to this suffix if a marked white is still present at or west of the observer. On black ticks this assigns the reading to the white immediately west of the black run.</p>
+
+<p>Write <i>T</i><sub>0</sub>(<i>r</i>) for the age when the suffix of all interior whites on row <i>r</i> first clears site zero. The complete group occupies [<i>T</i><sub>0</sub>(<i>s</i>-1),<i>T</i><sub>0</sub>(<i>s</i>+15)). Marking from 173-<i>s</i> and from 175-<i>s</i> on row <i>s</i>+66 gives two nested suffixes. The times when the first suffix is present and the second has cleared form exactly that group interval. Thus the endpoints include black ticks at their original ages. Consecutive sixteen-root groups concatenate at their shared endpoints.</p>
+
+<h2>Initialization</h2>
+
+<p>Represent a row by an integer whose least significant bit is the western tip. At age <i>t</i>, physical column <i>x</i> is bit <i>x</i>+<i>t</i>. The largest example below uses source 5169. Two ticks per source site give enough stored rows to finish every sweep in the example.</p>
+
+<details><summary>Wolfram Language code</summary><pre><code>step[b_Integer] := BitXor[BitShiftLeft[b, 2], BitOr[BitShiftLeft[b, 1], b]];&#10;rows = NestList[step, 1, 2 (5169 + 16) + 2];&#10;bit[t_Integer, x_Integer] := BitGet[rows[[t + 1]], x + t];&#10;sweep[v_Integer, k_Integer, x_Integer] := Fold[#1 + 1 - bit[#1, #2] &amp;, v, Range[k, x]];</code></pre></details>
+
+<h2>Following the three cuts</h2>
+
+<p>Move a delimiter one column east at a time. At site <i>y</i>, an incoming age <i>t</i> advances to <i>t</i>+1 on white and stays at <i>t</i> on black. Once two incoming ages coincide, every remaining column applies the same update to both. The Lean proof establishes that this sweep computes the clearance time of the marked suffix on the physical diagram.</p>
+
+<p>At column 195-<i>s</i>, sources congruent to 1 modulo 8 have three cut ages <i>s</i>+73,<i>s</i>+77,<i>s</i>+83. The first two delimit the width-two daughter. The third is the far end of the active root. In phase 1 modulo 16 the upper two cuts coincide at offset 301. In phase 9 the lower two meet at offset 398, then all three coincide at 705. The following calculation measures the three ages directly from the singleton at the first source of each phase. Entries are ages relative to the source.</p>
+
+<details><summary>Wolfram Language code</summary><pre><code>triple[s_, off_] := (sweep[s + #, 196 - s, off - s] - s &amp;) /@ &#123;73, 77, 83&#125;;&#10;&#123;#[[1]], #[[2]], triple @@ #&#125; &amp; /@ &#123;&#123;1025, 300&#125;, &#123;1025, 301&#125;, &#123;1033, 397&#125;, &#123;1033, 398&#125;, &#123;1033, 704&#125;, &#123;1033, 705&#125;&#125;</code></pre></details>
+
+<details><summary>Notebook output</summary><pre><code>&#123;&#123;1025,300,&#123;114,124,125&#125;&#125;,&#123;1025,301,&#123;114,125,125&#125;&#125;,&#123;1033,397,&#123;157,158,169&#125;&#125;,&#123;1033,398,&#123;158,158,169&#125;&#125;,&#123;1033,704,&#123;290,290,291&#125;&#125;,&#123;1033,705,&#123;291,291,291&#125;&#125;&#125;</code></pre></details>
+
+<p>For the infinite family, the western black bits at depths below a fixed width evolve autonomously. The 400-bit strip repeats after eight ticks from age 1024, and the 1,000-bit strip repeats after sixteen ticks from age 2048. The certificate also proves the shorter recurrences needed for every earlier eligible source. Each finite sweep checks that its bit queries stay inside the certified strip. This supplies actual physical ages to the proof of equal cuts.</p>
+
+<p>For the first phase-9 source, the vertical separations below are the durations of the two daughter intervals as their endpoints travel east. Both fall to zero before reaching the center.</p>
+
+<details><summary>Wolfram Language code</summary><pre><code>tracks = (FoldList[#1 + 1 - bit[#1, #2] &amp;, 1033 + #, Range[196 - 1033, 705 - 1033]] &amp;) /@ &#123;73, 77, 83&#125;;&#10;ListLinePlot[&#123;tracks[[2]] - tracks[[1]], tracks[[3]] - tracks[[2]]&#125;, DataRange -&gt; &#123;195, 705&#125;, PlotRange -&gt; All, Frame -&gt; True, FrameLabel -&gt; &#123;"Offset from the western tip at source age", "Interval duration (ticks)"&#125;, PlotLegends -&gt; &#123;"First daughter", "Second daughter"&#125;, ImageSize -&gt; 520]</code></pre></details>
+
+<div className="rule30-panels"><figure><img src="/rule30/sixteen-roots-chart.svg" width="610" height="350" alt="Durations of the two daughter intervals" /><figcaption>Durations of the two daughter intervals, replotted from the notebook data.</figcaption></figure></div>
+
+<h2>What can change inside the daughter</h2>
+
+<p>Two finite comparisons both gain one protected white at the local donor and its neighboring branch. Measure the complete group's white count <i>M</i> and duration <i>L</i> directly at zero. Subtracting root 2881 from root 4625 gives (Δ<i>M</i>,Δ<i>L</i>)=(-4,10). Subtracting 2097 from 5169 gives (0,-10). The following cell recomputes the totals and verifies the sixteen-root endpoints against the two delimiters for all four sources.</p>
+
+<details><summary>Wolfram Language code</summary><pre><code>clearAt[s_] := sweep[s, -s, 0];&#10;packet[s_] := &#123;clearAt[s - 1], clearAt[s + 15]&#125;;&#10;daughter[s_] := &#123;sweep[s + 66, 175 - s, 0], sweep[s + 66, 173 - s, 0]&#125;;&#10;counts[s_] := With[&#123;ab = packet[s]&#125;, &#123;Total[Table[1 - bit[t, 0], &#123;t, ab[[1]], ab[[2]] - 1&#125;]], ab[[2]] - ab[[1]]&#125;];&#10;&#123;And @@ (packet[#] == daughter[#] &amp; /@ &#123;2881, 4625, 2097, 5169&#125;), counts[4625] - counts[2881], counts[5169] - counts[2097]&#125;</code></pre></details>
+
+<details><summary>Notebook output</summary><pre><code>&#123;True,&#123;-4,10&#125;,&#123;0,-10&#125;&#125;</code></pre></details>
+
+<p>For any proposed white density 0&lt;<i>β</i>&lt;1, the two discrepancies Δ<i>M</i>-<i>β</i>Δ<i>L</i> have opposite signs. These examples were selected within a finite prefix. They show why a protected gain alone cannot determine the sign of the complete packet. Unbounded abelian complexity and Prize Problem 1 remain open.</p>
+
+<h2>Checking the proof</h2>
+
+<p className="rule30-note">The executable proof cells and full checker output are in the <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261207-797f9f&amp;kind=notebook">original notebook</a>. The <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261207-797f9f&amp;kind=lean">Lean source</a> is available separately.</p>
+
+<p>The four headline theorems identify the two endpoints, prove that the fifteen remaining root slots are empty, characterize white readings, and characterize all ticks. The last theorem quantifies over absolute age and carries no hypothesis on the color at zero. The row-word certificate also checks the physical birth geometry. The finite count examples above are separate computations.</p>
+
+<p>David Condrey and OpenAI Codex proved an earlier phase restriction on which western roots supply center whites. Their packed western-strip argument is the starting point for our finite certificates. The two-color carrier interval, the modulo-16 merger and the location of the daughter are the additional conclusions here. <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261206-a648df">Which western white gaps reach the Rule 30 center?</a></p>
+
+</div>

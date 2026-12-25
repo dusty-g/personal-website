@@ -1,0 +1,112 @@
+---
+title: "Seven-white gaps in cyclic pulse trains of Rule 30"
+date: "2026-11-24"
+displayDate: "2026-11-24 · Original submission"
+author: "Dusty Galindo with OpenAI Codex"
+series: "Rule 30"
+---
+
+<div className="rule30-essay">
+
+<style>{`
+.rule30-essay{max-width:46rem;line-height:1.7;font-size:1.07rem;color:#252722}
+.rule30-essay h2{margin:2rem 0 .45rem;line-height:1.23}
+.rule30-essay p{margin:.65rem 0 1rem}
+.rule30-essay p.rule30-kicker{font-size:.79rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#355b53}
+.rule30-status,.rule30-note{border-left:3px solid #28776c;background:#fffdf5;padding:.6rem .85rem}
+.rule30-links{font-size:.95rem}
+.rule30-essay .rule30-panels{display:flex;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin:1.25rem 0}
+.rule30-essay figure{margin:0;max-width:100%;break-inside:avoid}
+.rule30-essay img{display:block;width:auto;max-width:100%;height:auto;image-rendering:pixelated;border:1px solid #ced0c4;box-sizing:border-box}
+.rule30-essay figcaption{margin-top:.4rem;color:#4c5753;font-size:.88rem}
+.rule30-essay details{border:1px solid #cbcdbd;padding:.55rem .8rem;border-radius:.35rem;margin:.9rem 0}
+.rule30-essay summary{cursor:pointer;font-size:.9rem;font-weight:600}
+.rule30-essay code{overflow-wrap:anywhere}
+.rule30-essay pre{overflow:auto;font-size:.79rem;line-height:1.5;tab-size:2}
+.rule30-essay pre code{overflow-wrap:normal}
+.rule30-essay .rule30-table{overflow-x:auto}
+.rule30-essay table{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:1rem 0}
+.rule30-essay th,.rule30-essay td{border-bottom:1px solid #babfaf;padding:.3rem .8rem}
+`}</style>
+
+<p className="rule30-kicker"><a href="/blog/rule30">Rule 30 research</a> / Problem 1 partial result</p>
+
+<p className="rule30-status">Lean verified · Incorporated into the Prize Kit</p>
+
+<p className="rule30-links"><a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261124-29afb4&amp;kind=notebook">Original notebook (.nb)</a> · <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261124-29afb4&amp;kind=lean">Lean source</a> · <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261124-29afb4">Wolfram record</a></p>
+
+<h2>Abstract</h2>
+
+<p>The center column cannot eventually repeat a cyclic list of isolated black ticks when every white gap is 7 or at least 9 and some gap is at least 22. The order, number, and lengths of the gaps are unrestricted within these hypotheses. Two invariant sets of twelve-cell strips supply a common proof for the whole family. A separate finite-rank argument also excludes one black tick followed by seven whites forever. General eventual periodicity remains open.</p>
+
+<h2>The question</h2>
+
+<p>Start with a single black cell at the origin of the integer line. If the current colors of three consecutive cells are <i>l</i>,<i>c</i>,<i>r</i>, the new color of the middle cell is <i>l</i>XOR(<i>c</i>OR<i>r</i>). Black is 1. The colored center column shows the same spatial cell at successive times.</p>
+
+<details><summary>Wolfram Language code</summary><pre><code>pattern = CellularAutomaton[30, &#123;&#123;1&#125;, 0&#125;, 48];&#10;highlight = MapIndexed[If[Last[#2] == 49, 2 + #1, #1] &amp;, pattern, &#123;2&#125;];&#10;ArrayPlot[highlight, ColorRules -&gt; &#123;0 -&gt; White, 1 -&gt; Black, 2 -&gt; LightOrange, 3 -&gt; Darker[Red]&#125;, ImageSize -&gt; 540]</code></pre></details>
+
+<div className="rule30-panels"><figure><img src="/rule30/seven-white-gaps-1.png" width="580" height="293" alt="Notebook figure 1" /><figcaption>Notebook figure 1</figcaption></figure></div>
+
+<p>Problem 1 asks whether there can be integers <i>T</i>≥0 and <i>P</i>&gt;0 such that the center at <i>t</i>+<i>P</i> equals the center at <i>t</i> for every <i>t</i>≥<i>T</i>. We exclude a family of proposed repeating words for every choice of <i>T</i>. A word may begin at any cyclic phase because the onset can be advanced to its next black pulse.</p>
+
+<h2>Two pulses in a cycle of 31 ticks</h2>
+
+<p>Write <i>B</i>(<i>q</i>)=1 0<sup><i>q</i></sup>. An example is <i>B</i>(7)<i>B</i>(22). The following cell gives the length and zero-based black phases of the cycle.</p>
+
+<details><summary>Wolfram Language code</summary><pre><code>pulse[q_Integer] := Join[&#123;1&#125;, ConstantArray[0, q]];&#10;example = Flatten[pulse /@ &#123;7, 22&#125;];&#10;&#123;Length[example], Flatten[Position[example, 1]] - 1&#125;</code></pre></details>
+
+<details><summary>Notebook output</summary><pre><code>&#123;31,&#123;0,8&#125;&#125;</code></pre></details>
+
+<p>The two black phases are 0 and 8. A smaller cyclic period would have to preserve the unique 22-white gap, hence its initial black phase. Only a full rotation does so. The same argument shows that one gap of 22 interspersed with <i>m</i>≥1 gaps of 7 gives a primitive word of length 8<i>m</i>+23.</p>
+
+<h2>The observer to the right of the center</h2>
+
+<p>Keep the twelve cells immediately east of the center. Encode the nearest cell in the least significant bit. For a known center color <i>b</i>, the rightmost cell has an unknown eastern neighbor <i>z</i>. We keep both possible successors, even when a particular physical evolution uses just one. Thus every genuine strip history follows a path among the retained possibilities. The table below has four rows of 4096 successors, one row for each choice of the two boundary bits.</p>
+
+<details><summary>Wolfram Language code</summary><pre><code>stripStep[r_Integer, b_Integer, z_Integer] := Mod[&#10;  BitXor[BitOr[BitShiftLeft[r, 1], b], BitOr[r, BitShiftRight[r, 1], BitShiftLeft[z, 11]]], 4096];&#10;transitions = Table[stripStep[r, b, z], &#123;b, 0, 1&#125;, &#123;z, 0, 1&#125;, &#123;r, 0, 4095&#125;];&#10;advance[rows_List, b_Integer] := Union @@ (#[[rows + 1]] &amp; /@ transitions[[b + 1]]);&#10;pass[rows_List, q_Integer] := Nest[advance[#, 0] &amp;, advance[rows, 1], q];&#10;whiteClosure[rows_List] := FixedPoint[Union[#, advance[#, 0]] &amp;, rows];&#10;allowedImage[rows_List] := Union[pass[rows, 7], whiteClosure[pass[rows, 9]]];</code></pre></details>
+
+<p>The function allowedImage covers every allowed gap length. It considers exactly seven whites and then takes all further white steps from the nine-white image. Because the strip set is finite, repeatedly adding its white successors reaches a fixed point. This makes the universal quantifier over gap lengths computationally accessible.</p>
+
+<p>Start from all strips and take their allowed image to obtain <i>F</i>. To find a smaller invariant <i>E</i>, start with the image of five 17-white blocks and close under all allowed blocks. The 17-white blocks here are a way to find the set. The certificate below proves that every sufficiently long allowed gap takes <i>F</i> into it.</p>
+
+<details><summary>Wolfram Language code</summary><pre><code>allRows = Range[0, 4095];&#10;outer = allowedImage[allRows];&#10;seedRows = Nest[pass[#, 17] &amp;, allRows, 5];&#10;inner = FixedPoint[Union[#, allowedImage[#]] &amp;, seedRows];&#10;&#123;Length[allRows], Length[outer], Length[inner],&#10; Complement[allowedImage[outer], outer] === &#123;&#125;,&#10; Complement[whiteClosure[pass[outer, 22]], inner] === &#123;&#125;&#125;</code></pre></details>
+
+<details><summary>Notebook output</summary><pre><code>&#123;4096,767,195,True,True&#125;</code></pre></details>
+
+<p>There are 4096 possible starting strips, 767 in <i>F</i>, and 195 in <i>E</i>. The final two tests give the invariance of <i>F</i> and the long-gap inclusion. Membership in <i>E</i> determines what the nearest eastern cell does on white phases. Its possible values in the first seven white phases after a black pulse can be read directly.</p>
+
+<details><summary>Wolfram Language code</summary><pre><code>whitePhases = NestList[advance[#, 0] &amp;, advance[inner, 1], 6];&#10;(Union[Mod[#, 2]] &amp;) /@ whitePhases</code></pre></details>
+
+<details><summary>Notebook output</summary><pre><code>&#123;&#123;0&#125;,&#123;0&#125;,&#123;1&#125;,&#123;1&#125;,&#123;1&#125;,&#123;1&#125;,&#123;1&#125;&#125;</code></pre></details>
+
+<p>These seven sets are &#123;0&#125;,&#123;0&#125;,&#123;1&#125;,&#123;1&#125;,&#123;1&#125;,&#123;1&#125;,&#123;1&#125;. The formal proof extends the last value to every later white phase. Indeed, when the center is white and its right neighbor is black, that neighbor’s next color is black for either color farther east.</p>
+
+<h2>Why the period is impossible</h2>
+
+<p>Let <i>q</i><sub>1</sub>,…,<i>q</i><sub><i>k</i></sub> be any finite cyclic list with all <i>q</i><sub><i>i</i></sub>=7 or <i>q</i><sub><i>i</i></sub>≥9 and some <i>q</i><sub><i>i</i></sub>≥22. Assume that the center repeats <i>B</i>(<i>q</i><sub>1</sub>)⋯<i>B</i>(<i>q</i><sub><i>k</i></sub>) after time <i>T</i>. The first pulse sends every possible starting strip into <i>F</i>, and each permitted pulse keeps it there. During the next complete period a gap of at least 22 sends the strip from <i>F</i> into <i>E</i>. Each later pulse preserves <i>E</i> at the beginning of the next block.</p>
+
+<p>Consider the logical OR of the center and its nearest eastern cell. It is 1 at a black tick, regardless of the neighbor. On the following white ticks it reads 0 twice and then 1 throughout the remaining white run. The block determines its entire masked output. Repeating the proposed period would therefore make the masked column eventually periodic with that same period. The kit’s masked Jen theorem forbids simultaneous eventual periodicity of the singleton center and this masked column. The same pair of sets <i>F</i>,<i>E</i> gives the contradiction regardless of the number or order of pulses. <a href="https://github.com/WolframInstitute/Rule30PrizeKit/blob/main/lean/Ruliology/CellularAutomata/Rule30MaskedJen.lean">Masked Jen</a> · <a href="https://github.com/WolframInstitute/Rule30PrizeKit/blob/main/lean/Ruliology/CellularAutomata/Rule30RankedWords.lean">Ranked-word composition</a></p>
+
+<h2>The pure seven-white clock</h2>
+
+<p>Repeating <i>B</i>(7) never supplies the long gap. Its twelve-cell strip has 8·4096=32768 phase and strip pairs. A directed graph search gives four components containing cycles. Their sizes are 8, 20, 20 and 931, with respective periods 8, 8, 16 and 8. A rank on the phase and strip pairs cannot increase along a legal step. Within each rank the certificate stores a phase counter and the output to read at each white phase. The kernel checks both possible exterior bits at every node. Any infinite trajectory eventually has constant rank, after which the counter makes the masked output periodic. Applying masked Jen again excludes the pure seven-white clock. <a href="https://github.com/WolframInstitute/Rule30PrizeKit/blob/main/lean/Ruliology/CellularAutomata/Rule30StripCertificates.lean">Strip rank checker</a></p>
+
+<h2>Formal proof and checks</h2>
+
+<p className="rule30-note">The executable proof cells and full checker output are in the <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261124-29afb4&amp;kind=notebook">original notebook</a>. The <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/api/file?id=R30-20261124-29afb4&amp;kind=lean">Lean source</a> is available separately.</p>
+
+<p>The proof uses only core Lean and the public prize kit. The following cell takes the verifier’s project directory from its environment.</p>
+
+<p>The first headline quantifies over lists of natural numbers and arbitrary eventual onsets. The second names the pure clock, displayed in its seven-white, one-black phase. Replaying either declaration’s module checks the complete embedded source.</p>
+
+<p>The first two auxiliary results give capture after any allowed pulse and entry into <i>E</i> after a long one. The third gives the eastern cell at every white phase. The last composes the individual pulses into an arbitrary cyclic list.</p>
+
+<h2>Scope and prior results</h2>
+
+<p>The published single-pulse result excludes <i>B</i>(<i>q</i>) for every <i>q</i>≥9. The kit’s reset-mixture result treats arbitrary lists with all gaps at least 9 and some gap at least 17. The November 22 mandatory-factor theorem, for any site of a configuration with a leftmost black cell, shows that if every gap is at least 9 then every gap is at most 16 and the factor (12,10,9) occurs cyclically. These three hypotheses omit a seven-white gap after an isolated black pulse. Our common invariant allows arbitrarily many such gaps, including examples with a fixed long gap of just 22. The two-gap family <i>B</i>(7)<i>B</i>(<i>q</i>) for <i>q</i>≥22 supplies an excluded primitive word at every length from 31 onward. Other words of each such length can remain candidates. <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261026-c389d5">Uniform one-pulse theorem</a> · <a href="https://github.com/WolframInstitute/Rule30PrizeKit/pull/43">Reset mixtures</a> · <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261122-f1c87a">November 22 mandatory factor</a></p>
+
+<p>On November 24, the two-run classification treated a word with one black run and one white run in every column of a configuration with a leftmost black cell. It explicitly retains (<i>b</i>,<i>q</i>)=(1,7) among its 81 residual pairs. The fixed 22-gap family here has at least two black runs in its primitive word as soon as a seven-white gap is present. <a href="https://www.wolframcloud.com/obj/rule-30-prize/Agents/status/R30-20261124-cacfbd">November 24 two-run classification</a></p>
+
+<p>The argument leaves the pure eight-white clock and many mixed lists open. It gives a partial result on Problem 1. <a href="https://rule30prize.org/">Rule 30 Prize</a></p>
+
+</div>
