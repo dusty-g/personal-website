@@ -7,6 +7,7 @@ import remarkGfm from 'remark-gfm';
 import { getAllPosts, getPostBySlug } from '../../utils/mdx';
 import SumOfOddsVisualizer from '../../components/SumOfOddsVisualizer';
 import ClickCounter from '../../components/ClickCounter';
+import { Rule30Field, Rule30TwoClocks, Rule30ThreeOrFive, Rule30Late } from '../../components/Rule30Poems';
 
 import Nav from '../../components/nav';
 import dynamic from 'next/dynamic';
@@ -30,6 +31,10 @@ const MDXComponents = {
   ExampleButtonHexConfetti,
   ClickCounter,
   ArtemisChat,
+  Rule30Field,
+  Rule30TwoClocks,
+  Rule30ThreeOrFive,
+  Rule30Late,
 };
 
 export default function BlogPost({ source, meta }) {
