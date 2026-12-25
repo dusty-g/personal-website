@@ -39,3 +39,9 @@ export function Rule30TwoClocks() {
 export function Rule30ThreeOrFive() {
   return <pre className={styles.verse} data-testid="rule30-three-or-five">{threeOrFive}</pre>;
 }
+
+const late = "Tick.\nHere a cell flips:\nError.\nSpreading right like light, leftward slow as rust.\n    Each wheel it touches soon forgets\n    Except one thing: its delay.\nDown the left edge, sixteen ticks late,\n    Lies the same seed, a little older.\nAll seeds heal to this one,\nTill a white wheel reads the late bits:\nEight so far.\nRest: noise.";
+
+export function Rule30Late() {
+  return <pre className={styles.verse} data-testid="rule30-late">{late}</pre>;
+}
