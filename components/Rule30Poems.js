@@ -45,3 +45,21 @@ const late = "Tick.\nHere a cell flips:\nError.\nSpreading right like light, lef
 export function Rule30Late() {
   return <pre className={styles.verse} data-testid="rule30-late">{late}</pre>;
 }
+
+const again = "Sparks fade.\nHow long can two clocks share a single hand?\nIn the dark, one little wheel slips a beat.\nFor two ticks, hush.\nThen both\nStart once more, a century apart.";
+
+export function Rule30Again() {
+  return <pre className={styles.verse} data-testid="rule30-again">{again}</pre>;
+}
+
+const kin = "Twins.\nWait at the same depth;\nEach copy finds its kin and walks in step,\nNone of them is quite the seed:\nTwenty past the front,\nYield as one.";
+
+export function Rule30Kin() {
+  return <pre className={styles.verse} data-testid="rule30-kin">{kin}</pre>;
+}
+
+const beyond = "Both dark.\nEach window keeps its patch of moonless sky.\nYet in the third a lamp begins to glow.\nOne bell rings out.\nNo feet\nDisturb the snow on the way to school.";
+
+export function Rule30Beyond() {
+  return <pre className={styles.verse} data-testid="rule30-beyond">{beyond}</pre>;
+}
