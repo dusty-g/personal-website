@@ -7,7 +7,7 @@ import remarkGfm from 'remark-gfm';
 import { getAllPosts, getPostBySlug } from '../../utils/mdx';
 import SumOfOddsVisualizer from '../../components/SumOfOddsVisualizer';
 import ClickCounter from '../../components/ClickCounter';
-import { Rule30Field, Rule30TwoClocks, Rule30ThreeOrFive, Rule30Late, Rule30Again, Rule30Kin, Rule30Beyond } from '../../components/Rule30Poems';
+import { Rule30Field, Rule30TwoClocks, Rule30ThreeOrFive, Rule30Late, Rule30Again, Rule30Kin, Rule30Beyond, Rule30West } from '../../components/Rule30Poems';
 
 import Nav from '../../components/nav';
 import dynamic from 'next/dynamic';
@@ -38,6 +38,7 @@ const MDXComponents = {
   Rule30Again,
   Rule30Kin,
   Rule30Beyond,
+  Rule30West,
 };
 
 export default function BlogPost({ source, meta }) {

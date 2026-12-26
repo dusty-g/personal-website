@@ -63,3 +63,9 @@ const beyond = "Both dark.\nEach window keeps its patch of moonless sky.\nYet in
 export function Rule30Beyond() {
   return <pre className={styles.verse} data-testid="rule30-beyond">{beyond}</pre>;
 }
+
+const west = "Far\nin the west, the last word ends.\n    Nothing but snow beyond.\nIt has said all it came to say.\nThe clock asks:\nElse?";
+
+export function Rule30West() {
+  return <pre className={styles.verse} data-testid="rule30-west">{west}</pre>;
+}
