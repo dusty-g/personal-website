@@ -18,6 +18,7 @@ export default function Rule30Series() {
         <p>Computational essays from my work with OpenAI Codex on what happens when Rule 30 starts from a single black cell. Each essay links to its original Wolfram notebook and Lean source.</p>
         <p>These are partial results. They do not settle whether the center column eventually repeats.</p>
         <p><Link href="/blog/rule30-poetry">The Poetry of Rule 30</Link></p>
+        <p><Link href="/blog/rule30-map-of-the-wall">A map of the wall</Link>: how proofs about Rule 30 fail, and how to test yours before you believe it.</p>
         {[[true, 'In the Prize Kit'], [false, 'Submitted, not yet in the Prize Kit']].filter(([kit]) => ordered.some((essay) => essay.kit === kit)).map(([kit, label]) => (
           <section key={label}>
             <h2>{label}</h2>
